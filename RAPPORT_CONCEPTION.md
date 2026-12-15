@@ -54,7 +54,7 @@ Les règles en double des sous-emplacements ont été désactivées; une règle 
 
 Les tests automatisés créent leurs propres emplacements et règles requises, afin de pouvoir tourner sans la base de démonstration. Le scénario testé crée un produit réfrigéré et une réception à 12 °C : la validation standard est bloquée, la ligne et le lot restent en quarantaine, un événement d'audit et une alerte haute sont créés, et la réception physique isolée peut être enregistrée. La tentative de contourner le blocage via une valeur de contexte RPC est aussi rejetée. Une seconde mesure à 5 °C sur le lot rejeté ne l'enlève pas de quarantaine. Un test vérifie également qu'un stock de quarantaine n'est ni réservé ni livré.
 
-Le parcours achat–réception–vente–livraison–traçabilité est couvert par un test transactionnel. La création de documents par les tests est annulée à la fin du test et ne constitue pas une capture de démonstration visuelle. Le scénario opérationnel pas-à-pas pour une présentation est décrit dans [GUIDE_UTILISATEUR.md](GUIDE_UTILISATEUR.md).
+Le test E2E crée une commande de 40 unités contre 36 unités en stock initial, confirme la rupture, puis couvre une réception non conforme, une réception de remplacement conforme et la livraison traçable. Les deux commandes d'achat de ce test sont créées explicitement pour contrôler le scénario. Un test distinct appelle le réapprovisionnement standard Odoo et vérifie qu'une demande fournisseur unique est générée à la quantité attendue. Une transaction de contrôle sur les données semées a également confirmé qu'une vente de 20 unités, après 36 en stock, déclenche une proposition de RFQ de 64 unités pour atteindre le maximum de 80. La transaction a été annulée, donc aucun document de contrôle n'a été ajouté à la base active. Les tests ne constituent pas une capture de démonstration visuelle. Le scénario opérationnel pas-à-pas pour une présentation est décrit dans [GUIDE_UTILISATEUR.md](GUIDE_UTILISATEUR.md).
 
 ## 6. Indicateurs et interprétation
 
@@ -71,8 +71,8 @@ Les snapshots sont calculés par entreprise et par jour. Une conformité à 0 % 
 ## 7. Vérifications effectuées
 
 - Installation et mise à jour de l'addon sur l'instance Odoo existante; fichier de tâche planifiée inclus dans le dépôt.
-- Installation fraîche des applications requises et de PharmaTrace sur une base dédiée, sans les données de démonstration; les 11 méthodes de test passent (0 échec, 0 erreur).
-- Même suite sur la base active : 11 méthodes, 0 échec, 0 erreur.
+- Installation fraîche des applications requises et de PharmaTrace sur une base dédiée, sans les données de démonstration; les 12 méthodes de test passent (0 échec, 0 erreur).
+- Même suite sur la base active : 12 méthodes, 0 échec, 0 erreur.
 - Contrôle de la configuration Docker Compose et vérification `git diff --check`.
 - Contrôle ORM de la langue active, de l'emplacement parent Quarantine, des quatre règles de réapprovisionnement, des statuts des huit lots initiaux et des objectifs KPI.
 - Création d'une sauvegarde PostgreSQL et restauration réussie dans une autre base, sans remplacer la base active.
@@ -80,7 +80,7 @@ Les snapshots sont calculés par entreprise et par jour. Une conformité à 0 % 
 ## 8. Limites et suites possibles
 
 - Les captures d'écran et l'enregistrement vidéo doivent être faits dans l'interface Odoo réelle. Aucun média n'est intégré à cette version; les contrôles visuels API ne remplacent pas ces preuves.
-- Le comportement de réapprovisionnement automatique Odoo dépend des fournisseurs, des délais et des règles configurées; il reste à valider visuellement dans le scénario final dédié.
+- Le standard Odoo a généré un RFQ de 64 unités pour le cas semé (prévision 16, maximum 80) dans une transaction annulée. Le test automatique vérifie aussi la génération d'une demande; une capture du parcours visuel reste à produire.
 - Les mesures sont saisies manuellement. Le module n'intègre pas de sonde physique ni de signature électronique réglementée.
 - La quarantaine est isolée et auditée, mais le retour fournisseur et la libération qualité avec autorisation ne sont pas modélisés.
 - Les définitions KPI doivent être confirmées par le métier avant toute décision opérationnelle réelle.

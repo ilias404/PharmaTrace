@@ -157,15 +157,16 @@ This section supersedes the baseline statuses where noted. It records the change
 | Backup/restore workflow absent | Added PowerShell scripts. Created a post-fix custom-format PostgreSQL backup and restored it into a separate verification database; active database remained intact. Backup files are ignored by Git. | Restore verified |
 | Required French report | Added `RAPPORT_CONCEPTION.md` with scope, architecture, physical/information flow, behavior, KPI definitions, tests, and limitations. | Draft report included |
 | Presentation/video/screenshots | Added `PRESENTATION_ORALE.md` with a 10-minute slide plan and a concrete Odoo capture checklist. Browser capture initialization failed in this environment; no video or screenshots are claimed or included. | **Recording and screenshots still require a real Odoo UI capture** |
-| Automatic replenishment demonstration | The current tests verify stockout and standard traceability; the end-to-end scenario still creates purchase orders manually. The seeded rules exist, but an actual automatic RFQ quantity has not been independently validated as part of this remediation. | **Needs a dedicated procurement replay/test** |
+| Automatic replenishment demonstration | Added `test_orderpoint_generates_supplier_request_for_replenishment`, which verifies one RFQ at the calculated quantity. On the live seeded data, a rolled-back replay of the 20-unit insulin sale yielded forecast 16 against minimum 25/maximum 80 and generated a 64-unit RFQ. The E2E test now creates a genuine shortage (40 ordered against 36 opening stock); its receipt POs remain manually created so the complete story is not yet one automatic procurement-to-quarantine test. | **Procurement verified; complete combined E2E still partial** |
 | Full KPI formula coverage | Targets and selected indicators are tested; a deterministic matrix for partial, split, late service and OTIF outcomes remains outstanding. | Partial |
 
 ### Verification record
 
 - `docker compose config --quiet` passed.
-- `scripts/test_module.ps1`: 11 Odoo test methods, 0 failed and 0 errors on the existing database.
-- Fresh database `pharmatrace_cleanverify_20261215`: addon installed without setup data; 11 test methods, 0 failed and 0 errors.
-- The same clean-install suite passed again after adding audit timestamp/user checks and RPC-context bypass coverage.
+- `scripts/test_module.ps1`: 12 Odoo test methods, 0 failed and 0 errors on the current database after the final procurement scenario was added.
+- Fresh database `pharmatrace_cleanverify_20261215`: addon installed without setup data; latest run reports 12 test methods, 0 failed and 0 errors.
+- The clean-install suite passed after adding audit timestamp/user checks, RPC-context bypass coverage, a true stockout E2E quantity, and the standard Odoo procurement test.
 - `scripts/setup_data.ps1` completed on the active `pharmatrace` database. Read-only ORM queries confirmed `fr_FR`, the Quarantine hierarchy, four active seeded orderpoints, assumed opening status for refrigerated lots, current KPI targets, and both scheduled jobs.
 - `scripts/backup_db.ps1` created a backup; `scripts/restore_db.ps1` restored it successfully to `pharmatrace_restore_verify_20261215`, without replacing the active database.
+- The 64-unit RFQ check used a unique probe customer/order in a transaction explicitly rolled back; no test order or RFQ was persisted.
 - `git diff --check` passed. Browser screenshots were not captured; API and ORM verification are not presented as visual evidence.

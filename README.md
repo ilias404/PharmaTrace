@@ -143,7 +143,7 @@ Review [GUIDE_UTILISATEUR.md](GUIDE_UTILISATEUR.md) for the daily Odoo workflow,
 
 1. Open **PharmaTrace → KPI Dashboard** and inspect the current snapshot.
 2. Open product `INS-100`; the demonstration starts with 36 units and a 25-unit reorder minimum.
-3. Confirm a 20-unit sale for **Clinique Nador Al Jadida**, then use **Check for Alerts Now**. Review the low-stock alert and assigned activity.
+3. Confirm a 20-unit sale for **Clinique Nador Al Jadida**. For the seeded insulin, the 36-unit opening stock leaves 16, below the 25-unit minimum. Open **Inventory → Operations → Replenishment** and order the suggested quantity to reach the 80-unit maximum; the standard Odoo replay generated a 64-unit RFQ. Use **Check for Alerts Now** and review the low-stock alert and assigned activity.
 4. Create an insulin receipt with a lot and expiry date. A reading of **12 °C** blocks normal validation, routes the batch to **Quarantine**, records a non-compliant measurement attempt and creates an assigned cold-chain alert. Use the dedicated **Receive into Quarantine** action to post the physically isolated stock; it cannot be reserved for a customer delivery.
 5. Receive a new replacement lot at **5 °C**. It should pass validation, use Cold Storage, and be eligible first under FEFO. Re-measuring a rejected lot does not clear its quarantine state.
 6. Complete the customer delivery and inspect the lot traceability view. Refresh the dashboard to review the operational KPIs.

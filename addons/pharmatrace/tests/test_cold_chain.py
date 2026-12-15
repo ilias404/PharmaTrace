@@ -409,6 +409,43 @@ class TestPharmaTraceColdChain(TransactionCase):
         self.assertGreaterEqual(snapshot.stockout_lines, 1)
         self.assertGreater(snapshot.stockout_rate, 0.0)
 
+    def test_orderpoint_generates_supplier_request_for_replenishment(self):
+        buy_route = self.env.ref("purchase_stock.route_warehouse0_buy")
+        self.product.product_tmpl_id.write({"route_ids": [(4, buy_route.id)]})
+        self.env["product.supplierinfo"].create(
+            {
+                "product_tmpl_id": self.product.product_tmpl_id.id,
+                "partner_id": self.vendor.id,
+                "min_qty": 1.0,
+                "price": 10.0,
+                "company_id": self.company.id,
+                "currency_id": self.company.currency_id.id,
+            }
+        )
+        orderpoint = self.env["stock.warehouse.orderpoint"].create(
+            {
+                "product_id": self.product.id,
+                "location_id": self.warehouse.lot_stock_id.id,
+                "warehouse_id": self.warehouse.id,
+                "company_id": self.company.id,
+                "product_min_qty": 10.0,
+                "product_max_qty": 30.0,
+                "trigger": "auto",
+            }
+        )
+
+        orderpoint.action_replenish(force_to_max=True)
+
+        requests = self.env["purchase.order"].search(
+            [("partner_id", "=", self.vendor.id)]
+        )
+        matching_lines = requests.order_line.filtered(
+            lambda line: line.product_id == self.product
+        )
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(len(matching_lines), 1)
+        self.assertEqual(matching_lines.product_qty, 30.0)
+
     def test_demo_purchase_to_customer_lot_traceability(self):
         fefo = self.env.ref("product_expiry.removal_fefo")
         self.cold_location.removal_strategy_id = fefo
@@ -459,15 +496,15 @@ class TestPharmaTraceColdChain(TransactionCase):
                 "name": self.product.display_name,
                 "product_id": self.product.id,
                 "product_uom_id": self.product.uom_id.id,
-                "product_uom_qty": 20.0,
+                "product_uom_qty": 40.0,
                 "price_unit": self.product.list_price,
             }
         )
         order.action_confirm()
-        self.assertFalse(sale_line.pharmatrace_stockout)
+        self.assertTrue(sale_line.pharmatrace_stockout)
         self.assertLess(orderpoint.qty_forecast, orderpoint.product_min_qty)
 
-        def create_po_receipt(lot_name, temperature, expiry):
+        def create_po_receipt(lot_name, temperature, expiry, quantity=20.0):
             purchase = self.env["purchase.order"].create(
                 {
                     "partner_id": self.vendor.id,
@@ -480,7 +517,7 @@ class TestPharmaTraceColdChain(TransactionCase):
                     "order_id": purchase.id,
                     "name": self.product.display_name,
                     "product_id": self.product.id,
-                    "product_qty": 20.0,
+                    "product_qty": quantity,
                     "product_uom_id": self.product.uom_id.id,
                     "price_unit": self.product.standard_price,
                     "date_planned": fields.Datetime.now() + timedelta(days=1),
@@ -498,7 +535,7 @@ class TestPharmaTraceColdChain(TransactionCase):
                 "move_id": move.id,
                 "product_id": self.product.id,
                 "product_uom_id": self.product.uom_id.id,
-                "quantity": 20.0,
+                "quantity": quantity,
                 "picked": True,
                 "location_id": self.supplier_location.id,
                 "location_dest_id": self.cold_location.id,
@@ -523,7 +560,7 @@ class TestPharmaTraceColdChain(TransactionCase):
             rejected_picking.button_validate()
 
         compliant_picking, compliant_line = create_po_receipt(
-            "E2E-INS-5C", 5.0, "2027-04-15"
+            "E2E-INS-5C", 5.0, "2027-04-15", quantity=40.0
         )
         compliant_lot = compliant_line.lot_id
         compliant_picking.button_validate()

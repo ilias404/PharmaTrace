@@ -53,7 +53,7 @@ Ce sont des indicateurs opérationnels de démonstration, à valider avant un us
 
 ## 4. Alertes, activités et réapprovisionnement
 
-Les alertes sont des enregistrements Odoo avec une activité assignée; elles ne déclenchent pas d'e-mail sans serveur sortant configuré. Les règles de réapprovisionnement se trouvent dans **Inventaire → Opérations → Réapprovisionnement** (ou via la fiche produit). Contrôler la prévision, l'emplacement et les seuils minimum/maximum avant de lancer **Commander**. Le comportement dépend du fournisseur, des règles de stock et de la configuration native d'Achats.
+Les alertes sont des enregistrements Odoo avec une activité assignée; elles ne déclenchent pas d'e-mail sans serveur sortant configuré. Les règles de réapprovisionnement se trouvent dans **Inventaire → Opérations → Réapprovisionnement** (ou via la fiche produit). Contrôler la prévision, l'emplacement et les seuils minimum/maximum avant de lancer **Commander**. Dans le scénario semé, une vente de 20 unités d'insuline laisse une prévision de 16, sous le minimum de 25; Odoo propose alors un RFQ de 64 unités pour atteindre le maximum de 80. Cette quantité a été observée dans une transaction explicitement annulée. Un test automatise aussi la génération standard d'une demande fournisseur. Le résultat dépend des fournisseurs, des règles de stock et de la configuration native d'Achats.
 
 ## 5. Sauvegarde et retour arrière
 
