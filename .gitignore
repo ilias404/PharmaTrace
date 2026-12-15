@@ -1,0 +1,34 @@
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Odoo logs, filestore, and local database exports
+*.log
+filestore/
+data/
+*.dump
+*.sql
+*.sql.gz
+*.backup
+*.bak
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Local project brief copies (keep on the machine; do not publish assignment material)
+/PharmaTrace — Brief de projet.md
+/PharmaTrace — Brief de projet.pdf

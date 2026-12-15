@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pharmatrace_root" name="PharmaTrace" sequence="35"/>
+    <menuitem id="menu_pharmatrace_dashboard" name="KPI Dashboard" parent="menu_pharmatrace_root" action="action_pharmatrace_kpi_dashboard" sequence="1"/>
+    <menuitem id="menu_pharmatrace_kpi_history" name="KPI History" parent="menu_pharmatrace_root" action="action_pharmatrace_kpi_history" sequence="2"/>
+    <menuitem id="menu_pharmatrace_operations" name="Operations" parent="menu_pharmatrace_root" sequence="10"/>
+    <menuitem id="menu_pharmatrace_alerts" name="Logistics Alerts" parent="menu_pharmatrace_operations" action="action_pharmatrace_alerts" sequence="10"/>
+    <menuitem id="menu_pharmatrace_check_alerts" name="Check for Alerts Now" parent="menu_pharmatrace_operations" action="action_pharmatrace_check_alerts" sequence="15"/>
+    <menuitem id="menu_pharmatrace_temperature_logs" name="Temperature Audit" parent="menu_pharmatrace_operations" action="action_pharmatrace_temperature_logs" sequence="20"/>
+</odoo>

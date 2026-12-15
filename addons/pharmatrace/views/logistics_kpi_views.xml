@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pharmatrace_kpi_dashboard_kanban" model="ir.ui.view">
+        <field name="name">pharmatrace.kpi.snapshot.dashboard</field>
+        <field name="model">pharmatrace.kpi.snapshot</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" class="o_kanban_dashboard">
+                <field name="snapshot_date"/>
+                <field name="company_id"/>
+                <field name="stockout_rate"/>
+                <field name="stockout_target"/>
+                <field name="service_rate"/>
+                <field name="service_target"/>
+                <field name="avg_delivery_hours"/>
+                <field name="avg_delivery_target_hours"/>
+                <field name="otif_rate"/>
+                <field name="otif_target"/>
+                <field name="cold_chain_compliance"/>
+                <field name="cold_chain_target"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column gap-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong><field name="company_id"/></strong>
+                                <span class="text-muted"><field name="snapshot_date"/></span>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6 col-lg-4">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted">Stockout rate</div>
+                                        <div class="fs-3"><field name="stockout_rate"/>%</div>
+                                        <small>Target ≤ <field name="stockout_target"/>%</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-4">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted">Service rate</div>
+                                        <div class="fs-3"><field name="service_rate"/>%</div>
+                                        <small>Target ≥ <field name="service_target"/>%</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-4">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted">Average delivery time</div>
+                                        <div class="fs-3"><field name="avg_delivery_hours"/> h</div>
+                                        <small>Target ≤ <field name="avg_delivery_target_hours"/> h</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-4">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted">OTIF</div>
+                                        <div class="fs-3"><field name="otif_rate"/>%</div>
+                                        <small>Target ≥ <field name="otif_target"/>%</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-lg-4">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-muted">Cold-chain compliance</div>
+                                        <div class="fs-3"><field name="cold_chain_compliance"/>%</div>
+                                        <small>Target ≥ <field name="cold_chain_target"/>%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button name="action_refresh" type="object" class="btn btn-secondary" string="Refresh KPIs"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_pharmatrace_kpi_snapshot_list" model="ir.ui.view">
+        <field name="name">pharmatrace.kpi.snapshot.list</field>
+        <field name="model">pharmatrace.kpi.snapshot</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="snapshot_date desc">
+                <field name="snapshot_date"/>
+                <field name="stockout_rate"/>
+                <field name="stockout_target" optional="hide"/>
+                <field name="service_rate"/>
+                <field name="service_target" optional="hide"/>
+                <field name="avg_delivery_hours"/>
+                <field name="avg_delivery_target_hours" optional="hide"/>
+                <field name="otif_rate"/>
+                <field name="otif_target" optional="hide"/>
+                <field name="cold_chain_compliance"/>
+                <field name="cold_chain_target" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pharmatrace_kpi_snapshot_graph" model="ir.ui.view">
+        <field name="name">pharmatrace.kpi.snapshot.graph</field>
+        <field name="model">pharmatrace.kpi.snapshot</field>
+        <field name="arch" type="xml">
+            <graph string="Daily Logistics KPI History" type="line">
+                <field name="snapshot_date" type="row"/>
+                <field name="stockout_rate" type="measure"/>
+                <field name="service_rate" type="measure"/>
+                <field name="otif_rate" type="measure"/>
+                <field name="cold_chain_compliance" type="measure"/>
+                <field name="avg_delivery_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_pharmatrace_kpi_snapshot_form" model="ir.ui.view">
+        <field name="name">pharmatrace.kpi.snapshot.form</field>
+        <field name="model">pharmatrace.kpi.snapshot</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_refresh" type="object" string="Refresh KPIs" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="snapshot_date"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group string="Logistics KPIs">
+                        <group string="Stock Availability">
+                            <field name="stockout_rate"/>
+                            <field name="stockout_target"/>
+                            <field name="stockout_lines"/>
+                            <field name="total_order_lines"/>
+                        </group>
+                        <group string="Service and Delivery">
+                            <field name="service_rate"/>
+                            <field name="service_target"/>
+                            <field name="on_time_full_qty"/>
+                            <field name="total_ordered_qty"/>
+                            <field name="avg_delivery_hours"/>
+                            <field name="avg_delivery_target_hours"/>
+                            <field name="completed_deliveries"/>
+                        </group>
+                        <group string="OTIF and Cold Chain">
+                            <field name="otif_rate"/>
+                            <field name="otif_target"/>
+                            <field name="otif_deliveries"/>
+                            <field name="total_delivery_count"/>
+                            <field name="cold_chain_compliance"/>
+                            <field name="cold_chain_target"/>
+                            <field name="compliant_receipts"/>
+                            <field name="sensitive_receipts"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pharmatrace_kpi_dashboard" model="ir.actions.act_window">
+        <field name="name">Logistics KPI Dashboard</field>
+        <field name="res_model">pharmatrace.kpi.snapshot</field>
+        <field name="view_mode">kanban,list,graph,form</field>
+        <field name="view_id" ref="view_pharmatrace_kpi_dashboard_kanban"/>
+    </record>
+    <record id="action_pharmatrace_kpi_history" model="ir.actions.act_window">
+        <field name="name">KPI History</field>
+        <field name="res_model">pharmatrace.kpi.snapshot</field>
+        <field name="view_mode">graph,list,form</field>
+        <field name="view_id" ref="view_pharmatrace_kpi_snapshot_graph"/>
+    </record>
+</odoo>

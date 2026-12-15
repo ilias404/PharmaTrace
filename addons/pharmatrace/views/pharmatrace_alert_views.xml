@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pharmatrace_alert_list" model="ir.ui.view">
+        <field name="name">pharmatrace.logistics.alert.list</field>
+        <field name="model">pharmatrace.logistics.alert</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="severity == 'high'" decoration-warning="severity == 'medium'">
+                <field name="name"/>
+                <field name="alert_type"/>
+                <field name="severity" widget="badge"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="source_model" optional="hide"/>
+                <field name="source_res_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="create_date"/>
+                <field name="date_closed" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pharmatrace_alert_form" model="ir.ui.view">
+        <field name="name">pharmatrace.logistics.alert.form</field>
+        <field name="model">pharmatrace.logistics.alert</field>
+        <field name="arch" type="xml">
+            <form string="Logistics Alert">
+                <header>
+                    <button name="action_close" type="object" string="Close Alert" class="btn-primary" invisible="not active"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="alert_type"/>
+                            <field name="severity" widget="badge"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="source_model"/>
+                            <field name="source_res_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="create_date"/>
+                            <field name="date_closed"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Describe the stock, receipt, or lot that needs attention..."/>
+                    </group>
+                    <chatter/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pharmatrace_alert_search" model="ir.ui.view">
+        <field name="name">pharmatrace.logistics.alert.search</field>
+        <field name="model">pharmatrace.logistics.alert</field>
+        <field name="arch" type="xml">
+            <search string="Logistics Alerts">
+                <field name="name"/>
+                <field name="alert_type"/>
+                <field name="severity"/>
+                <filter name="open" string="Open" domain="[('active', '=', True)]"/>
+                <filter name="closed" string="Closed" domain="[('active', '=', False)]"/>
+                <group name="group_by">
+                    <filter name="group_type" string="Type" context="{'group_by': 'alert_type'}"/>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pharmatrace_alerts" model="ir.actions.act_window">
+        <field name="name">Logistics Alerts</field>
+        <field name="res_model">pharmatrace.logistics.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pharmatrace_alert_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+    <record id="action_pharmatrace_check_alerts" model="ir.actions.server">
+        <field name="name">Check for Logistics Alerts Now</field>
+        <field name="model_id" ref="model_pharmatrace_logistics_alert"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_refresh_alerts()</field>
+    </record>
+</odoo>

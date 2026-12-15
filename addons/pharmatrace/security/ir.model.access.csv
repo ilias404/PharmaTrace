@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pharmatrace_logistics_alert_user,pharmatrace.logistics.alert user,model_pharmatrace_logistics_alert,base.group_user,1,1,1,1
+access_pharmatrace_temperature_log_user,pharmatrace.temperature.log user,model_pharmatrace_temperature_log,base.group_user,1,0,0,0
+access_pharmatrace_kpi_snapshot_user,pharmatrace.kpi.snapshot user,model_pharmatrace_kpi_snapshot,base.group_user,1,0,0,0
