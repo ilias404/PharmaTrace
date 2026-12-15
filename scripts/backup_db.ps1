@@ -1,4 +1,11 @@
+param(
+    [string]$DatabaseName = "pharmatrace"
+)
+
 $ErrorActionPreference = "Stop"
+if ($DatabaseName -notmatch '^[A-Za-z][A-Za-z0-9_]{0,62}$') {
+    throw "DatabaseName must start with a letter and contain only letters, digits, or underscores."
+}
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $dockerExe = (Get-Command docker -ErrorAction SilentlyContinue).Source
@@ -14,8 +21,8 @@ $env:PATH = "$dockerDir;$env:PATH"
 $backupDir = Join-Path $projectRoot "backups"
 New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$containerDump = "/tmp/pharmatrace-$stamp.dump"
-$backupPath = Join-Path $backupDir "pharmatrace-$stamp.dump"
+$containerDump = "/tmp/$DatabaseName-$stamp.dump"
+$backupPath = Join-Path $backupDir "$DatabaseName-$stamp.dump"
 $dbContainer = (& $dockerExe compose -f (Join-Path $projectRoot "docker-compose.yml") ps -q db).Trim()
 if (-not $dbContainer) {
     throw "PostgreSQL is not running. Start the stack with docker compose up -d first."
@@ -23,7 +30,7 @@ if (-not $dbContainer) {
 
 Push-Location $projectRoot
 try {
-    & $dockerExe compose exec -T db sh -c "pg_dump -U `"`$POSTGRES_USER`" -d pharmatrace -Fc -f '$containerDump'"
+    & $dockerExe compose exec -T db sh -c "pg_dump -U `"`$POSTGRES_USER`" -d '$DatabaseName' -Fc -f '$containerDump'"
     if ($LASTEXITCODE -ne 0) {
         throw "pg_dump failed with exit code $LASTEXITCODE."
     }

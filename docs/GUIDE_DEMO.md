@@ -1,10 +1,10 @@
 # Vidéo de démonstration — parcours de 3 minutes
 
-Ce parcours a été rejoué de bout en bout sur une base fraîche. Chaque étape ci-dessous correspond à ce qui s'affiche réellement à l'écran.
+Ce document décrit le parcours prévu sur une base fraîche et indique les écrans à capturer. Les chiffres de départ ci-dessous viennent de l'instantané réel de `pharmatrace_demo`. Les valeurs après scénario sont des résultats attendus à vérifier sur la copie de prise.
 
 ## Préparation (avant d'enregistrer)
 
-1. Base fraîche + `.\scripts\setup_data.ps1`, puis `.\scripts\backup_db.ps1`.
+1. Créer la base fraîche `pharmatrace_demo` comme indiqué dans le README. Exécuter `.\scripts\setup_data.ps1 -DatabaseName pharmatrace_demo`, puis `.\scripts\backup_db.ps1 -DatabaseName pharmatrace_demo`une seule fois.
 2. Se connecter avec `admin`. L'interface est en français.
 3. Zoom du navigateur à 110–125 %, onglets inutiles fermés.
 4. Garder à portée de main : lot **INS-2612-A** (12 °C) et lot **INS-2612-B** (4,8 °C).
@@ -16,7 +16,7 @@ Pour naviguer, utiliser le menu des applications (en haut à gauche), le fil d'A
 
 | Temps | Écran | Action | Ce qu'on dit |
 |---|---|---|---|
-| 0:00–0:20 | **PharmaTrace → Tableau de bord KPI** | Montrer les 5 indicateurs face à leurs objectifs | « Sur les 30 derniers jours : 5 % de ruptures, 78 % de taux de service, 32 h de délai, 74 % d'OTIF, 83 % de conformité froid. C'est le diagnostic, chiffré par le système. » |
+| 0:00–0:20 | **PharmaTrace → Tableau de bord KPI** | Montrer les 5 indicateurs face à leurs objectifs | « Sur les 30 derniers jours : 5,00 % de ruptures, 78,37 % de taux de service, 32,02 h de délai moyen, 73,81 % d'OTIF, 83,33 % de conformité froid. » |
 | 0:20–0:30 | **PharmaTrace → Opérations → Alertes logistiques** | Montrer les 2 alertes de péremption | « Le système surveille aussi les lots proches de la péremption. » |
 | 0:30–0:50 | **Ventes → Nouveau** | Client *Clinique Nador Al Jadida*, produit *INS-100*, quantité 20 → **Confirmer** | « Une clinique commande 20 flacons d'insuline en urgence. » |
 | 0:50–1:05 | **Achats → Commandes → Demandes de prix** | Ouvrir la demande de 64 unités chez *MedNord Laboratoires* | « Le stock passe sous le minimum de 25 : Odoo a créé tout seul la demande de prix pour remonter au maximum de 80. Pas de rupture. » |
@@ -27,7 +27,40 @@ Pour naviguer, utiliser le menu des applications (en haut à gauche), le fil d'A
 | 2:30–2:45 | **Inventaire → Produits → Lots / Numéros de série** → lot livré → bouton **Transferts** | | « Traçabilité complète : de la réception jusqu'à la clinique. » |
 | 2:45–3:00 | **PharmaTrace → Tableau de bord KPI** → **Actualiser les KPI** | | « Les indicateurs se recalculent seuls. L'incident de froid a été détecté et bloqué, et il apparaît dans le KPI de conformité. » |
 
-## Ce qui change à l'écran pendant la démo
+### Repartir de l'état initial avant chaque prise
+
+Restaurer la sauvegarde maître dans une nouvelle base. Donner un nom différent à chaque prise, car le script ne remplace jamais une base existante :
+
+```powershell
+.\scripts\restore_db.ps1 -BackupPath .\backups\pharmatrace_demo-AAAAMMJJ-HHMMSS.dump -TargetDatabase prise01
+```
+
+Sur l'écran de connexion, choisir la base `prise01`. Remplacer le nom par `prise02`, `prise03`, etc. aux prises suivantes. Ne pas relancer `setup_data.ps1` sur la copie de prise : la sauvegarde contient déjà les 45 jours d'historique et le stock d'ouverture.
+
+## Captures d'écran à enregistrer pendant la prise
+
+Régler le zoom du navigateur entre 110 % et 125 %, puis enregistrer ces 15 écrans en français :
+
+1. Tableau de bord KPI avant la démonstration.
+2. Liste des alertes logistiques.
+3. Fiche produit INS-100, onglet Chaîne du froid, plage 2–8 °C.
+4. Règle de réapprovisionnement INS-100, minimum 25 et maximum 80.
+5. Commande client confirmée, 20 unités d'insuline pour Clinique Nador Al Jadida.
+6. Demande de prix automatique de 64 unités.
+7. Réception du lot INS-2612-A à 12 °C avec le blocage de validation visible.
+8. Réception isolée en Quarantaine et alerte « Incident de chaîne du froid ».
+9. Journal de température avec le relevé et son résultat.
+10. Réassort affichant l'action **Commander**.
+11. Réception conforme du lot INS-2612-B à 4,8 °C en Chambre froide.
+12. Livraison avec le lot choisi selon FEFO.
+13. Fiche du lot livré, bouton **Transferts** et historique.
+14. Tableau de bord KPI après la démonstration.
+15. Historique des KPI, vue graphique.
+
+Utiliser uniquement les données fictives de la base de démonstration. Masquer les identifiants de connexion si une capture montre l'écran de connexion.
+## Résultats attendus après le scénario
+
+Ces résultats correspondent aux valeurs inscrites dans la trame. Ils restent à confirmer dans la base de prise après la démonstration.
 
 | Élément | Avant | Après |
 |---|---|---|

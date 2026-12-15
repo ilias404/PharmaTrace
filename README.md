@@ -38,10 +38,11 @@ Copy-Item .env.example .env      # puis changer le mot de passe dans .env
 docker compose up -d
 ```
 
-Créer la base `pharmatrace` avec les applications et le module (une seule fois) :
+Créer une base neuve avec les applications et le module (une seule fois). Pour garder toute base existante et préparer la démo, utilisez `pharmatrace_demo` :
 
 ```powershell
-$init = 'odoo --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons --database=pharmatrace --init=stock,purchase,sale_management,pharmatrace --without-demo=true --http-port=8070 --gevent-port=8073 --stop-after-init'
+$DatabaseName = 'pharmatrace_demo'
+$init = 'odoo --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons --database=' + $DatabaseName + ' --init=stock,purchase,sale_management,pharmatrace --load-language=fr_FR --without-demo=true --http-port=8070 --gevent-port=8073 --stop-after-init'
 docker compose exec -T odoo sh -c $init
 docker compose restart odoo
 ```
@@ -49,10 +50,10 @@ docker compose restart odoo
 Charger l'entreprise de démonstration :
 
 ```powershell
-.\scripts\setup_data.ps1
+.\scripts\setup_data.ps1 -DatabaseName $DatabaseName
 ```
 
-Ouvrir http://localhost:8069, base `pharmatrace`, identifiant `admin` / `admin`. L'interface est en français.
+Ouvrir http://localhost:8069, choisir la base `pharmatrace_demo`, puis se connecter avec l'administrateur de cette base. L'interface PharmaTrace est en français.
 
 ### Ce que crée `setup_data`
 
@@ -76,7 +77,7 @@ L'historique n'est créé qu'une fois. Relancer le script remet seulement le sto
 ## Mettre à jour le module après une modification du code
 
 ```powershell
-$update = 'odoo --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons --database=pharmatrace --update=pharmatrace --stop-after-init --http-port=8070 --gevent-port=8073'
+$update = 'odoo --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons --database=' + $DatabaseName + ' --update=pharmatrace --stop-after-init --http-port=8070 --gevent-port=8073'
 docker compose exec -T odoo sh -c $update
 docker compose restart odoo
 ```
@@ -84,7 +85,7 @@ docker compose restart odoo
 ## Tests
 
 ```powershell
-.\scripts\test_module.ps1
+.\scripts\test_module.ps1 -DatabaseName pharmatrace_demo
 ```
 
 12 tests : blocage hors plage, quarantaine, lot rejeté jamais libéré, stock de quarantaine non livrable, alertes, KPI, réapprovisionnement, traçabilité de bout en bout.
@@ -94,13 +95,13 @@ docker compose restart odoo
 Une fois, juste après `setup_data` :
 
 ```powershell
-.\scripts\backup_db.ps1
+.\scripts\backup_db.ps1 -DatabaseName pharmatrace_demo
 ```
 
-Le script crée un fichier `backups\pharmatrace-AAAAMMJJ-HHMMSS.dump`. Avant chaque nouvelle prise, restaurer ce fichier dans une nouvelle base (par exemple `prise2`), puis choisir cette base sur l'écran de connexion d'Odoo :
+Le script crée un fichier `backups\pharmatrace_demo-AAAAMMJJ-HHMMSS.dump`. Avant chaque nouvelle prise, restaurer ce fichier dans une nouvelle base (par exemple `prise2`), puis choisir cette base sur l'écran de connexion d'Odoo :
 
 ```powershell
-.\scripts\restore_db.ps1 -BackupPath backups\pharmatrace-AAAAMMJJ-HHMMSS.dump -TargetDatabase prise2
+.\scripts\restore_db.ps1 -BackupPath backups\pharmatrace_demo-AAAAMMJJ-HHMMSS.dump -TargetDatabase prise2
 ```
 
 Le parcours de la démonstration est dans [docs/GUIDE_DEMO.md](docs/GUIDE_DEMO.md).
