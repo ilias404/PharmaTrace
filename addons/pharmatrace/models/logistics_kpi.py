@@ -43,7 +43,7 @@ class PharmaTraceKpiSnapshot(models.Model):
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
 
     stockout_rate = fields.Float(string="Stockout Rate (%)", digits=(16, 2), readonly=True)
-    stockout_target = fields.Float(string="Stockout Target (%)", default=5.0, readonly=True)
+    stockout_target = fields.Float(string="Stockout Target (%)", default=2.0, readonly=True)
     stockout_lines = fields.Integer(readonly=True)
     total_order_lines = fields.Integer(readonly=True)
 
@@ -53,7 +53,7 @@ class PharmaTraceKpiSnapshot(models.Model):
     total_ordered_qty = fields.Float(string="Total Ordered Quantity", digits=(16, 2), readonly=True)
 
     avg_delivery_hours = fields.Float(string="Average Delivery Time (hours)", digits=(16, 2), readonly=True)
-    avg_delivery_target_hours = fields.Float(string="Target (hours)", default=48.0, readonly=True)
+    avg_delivery_target_hours = fields.Float(string="Target (hours)", default=24.0, readonly=True)
     completed_deliveries = fields.Integer(readonly=True)
 
     otif_rate = fields.Float(string="OTIF (%)", digits=(16, 2), readonly=True)
@@ -62,7 +62,7 @@ class PharmaTraceKpiSnapshot(models.Model):
     total_delivery_count = fields.Integer(readonly=True)
 
     cold_chain_compliance = fields.Float(string="Cold-Chain Compliance (%)", digits=(16, 2), readonly=True)
-    cold_chain_target = fields.Float(string="Cold-Chain Target (%)", default=99.0, readonly=True)
+    cold_chain_target = fields.Float(string="Cold-Chain Target (%)", default=100.0, readonly=True)
     compliant_receipts = fields.Integer(readonly=True)
     sensitive_receipts = fields.Integer(readonly=True)
 
@@ -160,6 +160,12 @@ class PharmaTraceKpiSnapshot(models.Model):
         values = {
             "snapshot_date": now_date,
             "company_id": company.id,
+            # Keep existing daily snapshots aligned when target definitions change.
+            "stockout_target": 2.0,
+            "service_target": 95.0,
+            "avg_delivery_target_hours": 24.0,
+            "otif_target": 95.0,
+            "cold_chain_target": 100.0,
             "stockout_lines": stockout_lines,
             "total_order_lines": total_lines,
             "stockout_rate": round(100.0 * stockout_lines / total_lines, 2) if total_lines else 0.0,

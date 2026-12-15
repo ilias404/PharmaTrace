@@ -18,6 +18,8 @@ An Odoo 19 Community Edition demonstration for pharmaceutical logistics. PharmaT
 - KPI dashboard and daily snapshots for stockout rate, service rate, average delivery time, OTIF, and cold-chain compliance.
 - Repeatable sample company setup: four products, eight lots, three suppliers, three customers, opening inventory, warehouse locations, putaway/FEFO rules, and reorder rules.
 - Automated Odoo module tests for temperature enforcement, quarantine, alert behavior, stockout capture, KPIs, and an end-to-end logistics scenario.
+- French translations for PharmaTrace labels and a French daily-use guide.
+- PostgreSQL custom-format backup and safe restore-to-new-database PowerShell scripts.
 
 ## Architecture
 
@@ -50,15 +52,21 @@ The addon extends Odoo Stock, Purchase, Sales, Mail, and Product Expiry. Odoo an
 │   ├── models/               # Cold-chain, alert, and KPI models
 │   ├── security/             # Access control lists and company rules
 │   ├── tests/                # Odoo TransactionCase tests
+│   ├── i18n/fr.po            # French translations for the custom addon
 │   ├── views/                # Product, stock, alert, and KPI screens
 │   └── __manifest__.py
 ├── scripts/
 │   ├── setup_data.py         # Idempotent demo data setup via Odoo ORM
 │   ├── setup_data.ps1        # Windows/Docker wrapper for demo setup
+│   ├── backup_db.ps1         # Creates an ignored PostgreSQL backup under backups/
+│   ├── restore_db.ps1        # Restores a backup to a separate database
 │   ├── test_module.ps1       # Runs the addon test suite
 │   └── inspect_models.py     # Odoo model diagnostics
 ├── .env.example
 ├── docker-compose.yml
+├── GUIDE_UTILISATEUR.md      # French navigation and daily-use instructions
+├── RAPPORT_CONCEPTION.md    # French design report based on verified behavior
+├── PRESENTATION_ORALE.md    # Timed 10-minute presentation plan and capture checklist
 └── README.md
 ```
 
@@ -113,15 +121,31 @@ docker compose restart odoo
 .\scripts\setup_data.ps1
 ```
 
-The script uses Odoo's ORM and inventory adjustment workflow. It is repeatable: it updates matched seed records and sets seeded lot quantities to their declared opening balances. It does not delete records, databases, or volumes. The wrapper locates Docker Desktop's CLI when `docker` is not on `PATH`.
+The script uses Odoo's ORM and inventory adjustment workflow. It is repeatable: it updates matched seed records and sets seeded lot quantities to their declared opening balances. It does not delete records, databases, or volumes. It enables French and selects it for the current Odoo user, keeps opening cold-chain lots explicitly marked as assumed (without fabricating temperature readings), places Quarantine outside normal warehouse stock, and deactivates duplicate child-level reorder rules for the seeded products. The wrapper locates Docker Desktop's CLI when `docker` is not on `PATH`.
+
+### Backup and restore
+
+Create a PostgreSQL custom-format backup before a demo or data migration:
+
+```powershell
+.\scripts\backup_db.ps1
+```
+
+Backups are written to the Git-ignored `backups/` folder. Restore to a new database without replacing the original:
+
+```powershell
+.\scripts\restore_db.ps1 -BackupPath .\backups\pharmatrace-YYYYMMDD-HHMMSS.dump
+```
+
+Review [GUIDE_UTILISATEUR.md](GUIDE_UTILISATEUR.md) for the daily Odoo workflow, KPI definitions, and menu directions. Never use `docker compose down -v` to stop the stack; it removes named volumes.
 
 ## Demo scenario
 
 1. Open **PharmaTrace → KPI Dashboard** and inspect the current snapshot.
 2. Open product `INS-100`; the demonstration starts with 36 units and a 25-unit reorder minimum.
 3. Confirm a 20-unit sale for **Clinique Nador Al Jadida**, then use **Check for Alerts Now**. Review the low-stock alert and assigned activity.
-4. Create an insulin receipt with a lot and expiry date. A reading of **12 °C** should block validation, route the batch to **Quarantine**, and record a non-compliant measurement attempt.
-5. Receive a replacement batch at **5 °C**, with an earlier expiry. It should pass validation, use Cold Storage, and be eligible first under FEFO.
+4. Create an insulin receipt with a lot and expiry date. A reading of **12 °C** blocks normal validation, routes the batch to **Quarantine**, records a non-compliant measurement attempt and creates an assigned cold-chain alert. Use the dedicated **Receive into Quarantine** action to post the physically isolated stock; it cannot be reserved for a customer delivery.
+5. Receive a new replacement lot at **5 °C**. It should pass validation, use Cold Storage, and be eligible first under FEFO. Re-measuring a rejected lot does not clear its quarantine state.
 6. Complete the customer delivery and inspect the lot traceability view. Refresh the dashboard to review the operational KPIs.
 
 Odoo may show an immediate-transfer or backorder dialog depending on the quantities. Follow the transfer prompt to finish the receipt or delivery.
@@ -138,13 +162,13 @@ The script updates the addon and runs its Odoo tests on alternate HTTP ports to 
 
 ## KPI definitions and assumptions
 
-- **Stockout rate:** confirmed storable sales lines recorded as short at confirmation or by the daily shortage scan, divided by confirmed storable sales lines.
+- **Stockout rate:** confirmed storable sales lines recorded as short at confirmation or by the daily shortage scan, divided by confirmed storable sales lines. Target: `<2%`.
 - **Service rate:** ordered quantity on fully delivered lines completed by the sales commitment date (or transfer deadline/scheduled date), divided by total ordered quantity.
-- **Average delivery time:** hours from sales order date to completed outgoing transfer.
+- **Average delivery time:** hours from sales order date to completed outgoing transfer. Target: `≤24 h`.
 - **OTIF:** completed outgoing transfers delivered in full and on time, divided by completed outgoing deliveries.
-- **Cold-chain compliance:** compliant temperature readings divided by readings for cold-chain receipt attempts. Blocked out-of-range attempts remain in the denominator.
+- **Cold-chain compliance:** compliant temperature readings divided by readings for cold-chain receipt attempts. Blocked out-of-range attempts remain in the denominator. Target: `100%`.
 
-KPI snapshots are rolling operational totals stored once per day; scheduled actions run daily. Demo quantities are summed in product units and are not normalized across different units of measure.
+KPI snapshots are rolling operational totals stored once per day; scheduled actions run daily. Targets on existing snapshots are refreshed along with the metric values. A 0% compliance result with zero receipt attempts means no data has been collected yet. Demo quantities are summed in product units and are not normalized across different units of measure.
 
 ## Known limitations
 
@@ -152,6 +176,8 @@ KPI snapshots are rolling operational totals stored once per day; scheduled acti
 - Temperature measurements are entered by staff; no physical IoT sensor integration is included.
 - Alerts create Odoo activities. Email delivery requires configuring an outgoing mail server and is not set up here.
 - KPI definitions are operational examples and should be reviewed before production use.
+- A quarantined lot remains isolated; formal quality release, return-to-supplier, and dual approval workflows are not implemented.
+- French translations cover the PharmaTrace addon; standard Odoo application labels depend on Odoo's installed language packs.
 - Screenshots are not included in this repository.
 
 ## Data and secrets

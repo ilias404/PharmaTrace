@@ -1,0 +1,464 @@
+#. module: pharmatrace
+msgid ""
+msgstr ""
+"Project-Id-Version: PharmaTrace 19.0\n"
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: pharmatrace
+msgid "PharmaTrace Logistics"
+msgstr "Logistique PharmaTrace"
+
+#. module: pharmatrace
+msgid "Pharmaceutical logistics monitoring for Oriental Pharma Distribution"
+msgstr "Suivi logistique pharmaceutique pour Oriental Pharma Distribution"
+
+#. module: pharmatrace
+msgid "Cold-Chain Product"
+msgstr "Produit sous chaîne du froid"
+
+#. module: pharmatrace
+msgid "Minimum Temperature (°C)"
+msgstr "Température minimale (°C)"
+
+#. module: pharmatrace
+msgid "Maximum Temperature (°C)"
+msgstr "Température maximale (°C)"
+
+#. module: pharmatrace
+msgid "The minimum cold-chain temperature must be below the maximum."
+msgstr "La température minimale doit être inférieure à la température maximale."
+
+#. module: pharmatrace
+msgid "Cold-Chain Status"
+msgstr "Statut de la chaîne du froid"
+
+#. module: pharmatrace
+msgid "Not Yet Verified"
+msgstr "Non vérifié"
+
+#. module: pharmatrace
+msgid "Compliant"
+msgstr "Conforme"
+
+#. module: pharmatrace
+msgid "Quarantined"
+msgstr "En quarantaine"
+
+#. module: pharmatrace
+msgid "Opening Stock — Assumed"
+msgstr "Stock initial — conformité supposée"
+
+#. module: pharmatrace
+msgid "Last Receipt Temperature (°C)"
+msgstr "Dernière température de réception (°C)"
+
+#. module: pharmatrace
+msgid "Temperature Recorded At"
+msgstr "Date et heure du relevé"
+
+#. module: pharmatrace
+msgid "Temperature Recorded By"
+msgstr "Relevé saisi par"
+
+#. module: pharmatrace
+msgid "Receipt Temperature (°C)"
+msgstr "Température à la réception (°C)"
+
+#. module: pharmatrace
+msgid "Recorded By"
+msgstr "Saisi par"
+
+#. module: pharmatrace
+msgid "Permanent Cold-Chain Exception"
+msgstr "Incident de chaîne du froid enregistré"
+
+#. module: pharmatrace
+msgid "Cold-Chain Check"
+msgstr "Contrôle de la chaîne du froid"
+
+#. module: pharmatrace
+msgid "Not Required"
+msgstr "Non requis"
+
+#. module: pharmatrace
+msgid "Measurement Required"
+msgstr "Relevé requis"
+
+#. module: pharmatrace
+msgid "Cold-chain verification fields are system-managed."
+msgstr "Les champs de vérification de la chaîne du froid sont gérés par le système."
+
+#. module: pharmatrace
+msgid "Temperature audit metadata is system-managed."
+msgstr "Les métadonnées d'audit de température sont gérées par le système."
+
+#. module: pharmatrace
+msgid "A completed receipt temperature cannot be changed."
+msgstr "La température d'une réception terminée ne peut pas être modifiée."
+
+#. module: pharmatrace
+msgid "Create an internal location named Quarantine before recording an out-of-range receipt."
+msgstr "Créez un emplacement interne nommé Quarantaine avant d'enregistrer une réception hors plage."
+
+#. module: pharmatrace
+msgid "Cold-chain exception: %s"
+msgstr "Incident de chaîne du froid : %s"
+
+#. module: pharmatrace
+msgid "Receipt %(picking)s recorded %(temperature).2f °C for %(product)s. Allowed range: %(minimum).2f–%(maximum).2f °C. Keep the batch isolated in Quarantine."
+msgstr "La réception %(picking)s a enregistré %(temperature).2f °C pour %(product)s. Plage autorisée : %(minimum).2f–%(maximum).2f °C. Maintenez le lot isolé en quarantaine."
+
+#. module: pharmatrace
+msgid "Receipt"
+msgstr "Réception"
+
+#. module: pharmatrace
+msgid "Only an open incoming receipt can be received into Quarantine."
+msgstr "Seule une réception entrante ouverte peut être réceptionnée en quarantaine."
+
+#. module: pharmatrace
+msgid "This receipt has no cold-chain exception to receive into Quarantine."
+msgstr "Cette réception ne contient aucun incident de chaîne du froid à réceptionner en quarantaine."
+
+#. module: pharmatrace
+msgid "Every refrigerated line must have a recorded temperature and lot."
+msgstr "Chaque ligne réfrigérée doit avoir un relevé de température et un lot."
+
+#. module: pharmatrace
+msgid "The rejected batch must be directed to the Quarantine location."
+msgstr "Le lot rejeté doit être dirigé vers l'emplacement Quarantaine."
+
+#. module: pharmatrace
+msgid "Receipt blocked: open Detailed Operations and add a measured lot line for each refrigerated product."
+msgstr "Réception bloquée : ouvrez les opérations détaillées et ajoutez une ligne avec lot et température pour chaque produit réfrigéré."
+
+#. module: pharmatrace
+msgid "Receipt blocked: record a temperature for each refrigerated product first (%s)."
+msgstr "Réception bloquée : saisissez d'abord une température pour chaque produit réfrigéré (%s)."
+
+#. module: pharmatrace
+msgid "Receipt blocked: record a lot for every refrigerated product."
+msgstr "Réception bloquée : saisissez un lot pour chaque produit réfrigéré."
+
+#. module: pharmatrace
+msgid "the recorded batch"
+msgstr "le lot saisi"
+
+#. module: pharmatrace
+msgid "Receipt blocked: batch %(lots)s is quarantined. Use “Receive into Quarantine” to record isolated stock; it will not be available for customer delivery."
+msgstr "Réception bloquée : le ou les lots %(lots)s sont en quarantaine. Utilisez « Réceptionner en quarantaine » pour enregistrer le stock isolé ; il ne sera pas disponible pour les livraisons clients."
+
+#. module: pharmatrace
+msgid "Delivery blocked: every refrigerated product must be assigned to a lot."
+msgstr "Livraison bloquée : chaque produit réfrigéré doit être associé à un lot."
+
+#. module: pharmatrace
+msgid "Delivery blocked: refrigerated batch(es) %(lots)s are not released for sale."
+msgstr "Livraison bloquée : le ou les lots réfrigérés %(lots)s ne sont pas autorisés à la vente."
+
+#. module: pharmatrace
+msgid "Receive into Quarantine"
+msgstr "Réceptionner en quarantaine"
+
+#. module: pharmatrace
+msgid "Cold Chain"
+msgstr "Chaîne du froid"
+
+#. module: pharmatrace
+msgid "Temperature Audit"
+msgstr "Journal des températures"
+
+#. module: pharmatrace
+msgid "Measured Temperature (°C)"
+msgstr "Température mesurée (°C)"
+
+#. module: pharmatrace
+msgid "PharmaTrace Cold-Chain Temperature Audit"
+msgstr "Journal de contrôle des températures PharmaTrace"
+
+#. module: pharmatrace
+msgid "Alert"
+msgstr "Alerte"
+
+#. module: pharmatrace
+msgid "Low Stock"
+msgstr "Stock faible"
+
+#. module: pharmatrace
+msgid "Late Incoming Delivery"
+msgstr "Réception fournisseur en retard"
+
+#. module: pharmatrace
+msgid "Approaching Expiration"
+msgstr "Péremption proche"
+
+#. module: pharmatrace
+msgid "Cold-Chain Exception"
+msgstr "Incident de chaîne du froid"
+
+#. module: pharmatrace
+msgid "Low"
+msgstr "Faible"
+
+#. module: pharmatrace
+msgid "Medium"
+msgstr "Moyenne"
+
+#. module: pharmatrace
+msgid "High"
+msgstr "Élevée"
+
+#. module: pharmatrace
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: pharmatrace
+msgid "Review logistics alert"
+msgstr "Examiner l'alerte logistique"
+
+#. module: pharmatrace
+msgid "Low stock: %s"
+msgstr "Stock faible : %s"
+
+#. module: pharmatrace
+msgid "Forecast quantity %(forecast).2f is below the minimum %(minimum).2f at %(location)s. Current on-hand quantity: %(on_hand).2f."
+msgstr "La quantité prévisionnelle %(forecast).2f est inférieure au minimum %(minimum).2f à %(location)s. Quantité disponible : %(on_hand).2f."
+
+#. module: pharmatrace
+msgid "Delayed incoming delivery: %s"
+msgstr "Réception fournisseur en retard : %s"
+
+#. module: pharmatrace
+msgid "Incoming transfer %(transfer)s from %(supplier)s is %(days)s day(s) past its scheduled date."
+msgstr "Le transfert entrant %(transfer)s du fournisseur %(supplier)s a %(days)s jour(s) de retard."
+
+#. module: pharmatrace
+msgid "unknown supplier"
+msgstr "fournisseur inconnu"
+
+#. module: pharmatrace
+msgid "Batch approaching expiration: %s"
+msgstr "Lot proche de la péremption : %s"
+
+#. module: pharmatrace
+msgid "Batch %(lot)s of %(product)s expires on %(date)s. Remaining stock: %(quantity).2f."
+msgstr "Le lot %(lot)s de %(product)s expire le %(date)s. Stock restant : %(quantity).2f."
+
+#. module: pharmatrace
+msgid "Logistics KPI Dashboard"
+msgstr "Tableau de bord des KPI logistiques"
+
+#. module: pharmatrace
+msgid "KPI History"
+msgstr "Historique des KPI"
+
+#. module: pharmatrace
+msgid "Logistics KPIs"
+msgstr "KPI logistiques"
+
+#. module: pharmatrace
+msgid "Stockout rate"
+msgstr "Taux de rupture"
+
+#. module: pharmatrace
+msgid "Service rate"
+msgstr "Taux de service"
+
+#. module: pharmatrace
+msgid "Average delivery time"
+msgstr "Délai moyen de livraison"
+
+#. module: pharmatrace
+msgid "OTIF"
+msgstr "OTIF"
+
+#. module: pharmatrace
+msgid "Cold-chain compliance"
+msgstr "Conformité de la chaîne du froid"
+
+#. module: pharmatrace
+msgid "Target <"
+msgstr "Objectif <"
+
+#. module: pharmatrace
+msgid "Target ≥"
+msgstr "Objectif ≥"
+
+#. module: pharmatrace
+msgid "Target ≤"
+msgstr "Objectif ≤"
+
+#. module: pharmatrace
+msgid "Stock Availability"
+msgstr "Disponibilité du stock"
+
+#. module: pharmatrace
+msgid "Service and Delivery"
+msgstr "Service et livraison"
+
+#. module: pharmatrace
+msgid "OTIF and Cold Chain"
+msgstr "OTIF et chaîne du froid"
+
+#. module: pharmatrace
+msgid "Daily Logistics KPI History"
+msgstr "Historique quotidien des KPI logistiques"
+
+#. module: pharmatrace
+msgid "Refresh KPIs"
+msgstr "Actualiser les KPI"
+
+#. module: pharmatrace
+msgid "Logistics Alerts"
+msgstr "Alertes logistiques"
+
+#. module: pharmatrace
+msgid "Check for Logistics Alerts Now"
+msgstr "Vérifier les alertes logistiques"
+
+#. module: pharmatrace
+msgid "Logistics Alert"
+msgstr "Alerte logistique"
+
+#. module: pharmatrace
+msgid "Open"
+msgstr "Ouvertes"
+
+#. module: pharmatrace
+msgid "Closed"
+msgstr "Clôturées"
+
+#. module: pharmatrace
+msgid "Type"
+msgstr "Type"
+
+#. module: pharmatrace
+msgid "Severity"
+msgstr "Criticité"
+
+#. module: pharmatrace
+msgid "Close Alert"
+msgstr "Clôturer l'alerte"
+
+#. module: pharmatrace
+msgid "Describe the stock, receipt, or lot that needs attention..."
+msgstr "Décrivez le stock, la réception ou le lot à examiner…"
+
+#. module: pharmatrace
+msgid "Operations"
+msgstr "Opérations"
+
+#. module: pharmatrace
+msgid "Check for Alerts Now"
+msgstr "Vérifier les alertes maintenant"
+
+#. module: pharmatrace
+msgid "KPI Dashboard"
+msgstr "Tableau de bord KPI"
+
+#. module: pharmatrace
+msgid "Temperature Audit"
+msgstr "Journal des températures"
+
+#. module: pharmatrace
+msgid "PharmaTrace: Check logistics alerts"
+msgstr "PharmaTrace : vérifier les alertes logistiques"
+
+#. module: pharmatrace
+msgid "PharmaTrace: Update daily logistics KPIs"
+msgstr "PharmaTrace : mettre à jour les KPI quotidiens"
+
+#. module: pharmatrace
+msgid "Stockout Rate (%)"
+msgstr "Taux de rupture (%)"
+
+#. module: pharmatrace
+msgid "Stockout Target (%)"
+msgstr "Objectif de rupture (%)"
+
+#. module: pharmatrace
+msgid "On-Time and Full Quantity"
+msgstr "Quantité livrée complète et à temps"
+
+#. module: pharmatrace
+msgid "Total Ordered Quantity"
+msgstr "Quantité totale commandée"
+
+#. module: pharmatrace
+msgid "Average Delivery Time (hours)"
+msgstr "Délai moyen de livraison (heures)"
+
+#. module: pharmatrace
+msgid "OTIF (%)"
+msgstr "OTIF (%)"
+
+#. module: pharmatrace
+msgid "Cold-Chain Compliance (%)"
+msgstr "Conformité chaîne du froid (%)"
+
+#. module: pharmatrace
+msgid "Cold-Chain Target (%)"
+msgstr "Objectif chaîne du froid (%)"
+
+#. module: pharmatrace
+msgid "Service Target (%)"
+msgstr "Objectif de service (%)"
+
+#. module: pharmatrace
+msgid "OTIF Target (%)"
+msgstr "Objectif OTIF (%)"
+
+#. module: pharmatrace
+msgid "Target (hours)"
+msgstr "Objectif (heures)"
+
+#. module: pharmatrace
+msgid "Reordering Rule"
+msgstr "Règle de réapprovisionnement"
+
+#. module: pharmatrace
+msgid "Transfer"
+msgstr "Transfert"
+
+#. module: pharmatrace
+msgid "Lot/Batch"
+msgstr "Lot"
+
+#. module: pharmatrace
+msgid "Completed Deliveries"
+msgstr "Livraisons terminées"
+
+#. module: pharmatrace
+msgid "On-Time Full Quantity"
+msgstr "Quantité complète livrée à temps"
+
+#. module: pharmatrace
+msgid "Total Delivery Count"
+msgstr "Nombre total de livraisons"
+
+#. module: pharmatrace
+msgid "Stockout Lines"
+msgstr "Lignes en rupture"
+
+#. module: pharmatrace
+msgid "Total Order Lines"
+msgstr "Nombre total de lignes commandées"
+
+#. module: pharmatrace
+msgid "Compliant Receipts"
+msgstr "Réceptions conformes"
+
+#. module: pharmatrace
+msgid "Sensitive Receipts"
+msgstr "Réceptions de produits sensibles"
+
+#. module: pharmatrace
+msgid "Logistics KPI Snapshot"
+msgstr "Instantané des KPI logistiques"
+
+#. module: pharmatrace
+msgid "PharmaTrace Daily Logistics KPI Snapshot"
+msgstr "Instantané quotidien des KPI logistiques PharmaTrace"

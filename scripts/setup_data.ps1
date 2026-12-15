@@ -13,8 +13,7 @@ $dockerDir = Split-Path -Parent $dockerExe
 $env:PATH = "$dockerDir;$env:PATH"
 Push-Location $projectRoot
 try {
-    python -c "import sys; sys.stdout.buffer.write(open('scripts/setup_data.py', 'rb').read())" |
-        & $dockerExe compose exec -T odoo sh -c 'odoo shell --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons --database=pharmatrace --no-http --log-level=warn'
+    & $dockerExe compose exec -T odoo sh -c 'odoo shell --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons --database=pharmatrace --no-http --log-level=warn < /mnt/pharmatrace-scripts/setup_data.py'
     if ($LASTEXITCODE -ne 0) {
         throw "PharmaTrace demo setup failed with exit code $LASTEXITCODE."
     }

@@ -14,12 +14,29 @@ class TestPharmaTraceColdChain(TransactionCase):
         cls.warehouse = cls.env["stock.warehouse"].search(
             [("company_id", "=", cls.company.id)], limit=1
         )
-        cls.cold_location = cls.env["stock.location"].search(
-            [("name", "=", "Cold Storage"), ("company_id", "=", cls.company.id)], limit=1
-        )
-        cls.quarantine = cls.env["stock.location"].search(
-            [("name", "=", "Quarantine"), ("company_id", "=", cls.company.id)], limit=1
-        )
+        if not cls.warehouse:
+            cls.warehouse = cls.env["stock.warehouse"].create(
+                {"name": "PharmaTrace Test Warehouse", "code": "PTT", "company_id": cls.company.id}
+            )
+
+        def ensure_location(name, parent):
+            location = cls.env["stock.location"].search(
+                [("name", "=", name), ("company_id", "=", cls.company.id)], limit=1
+            )
+            values = {
+                "name": name,
+                "usage": "internal",
+                "location_id": parent.id,
+                "company_id": cls.company.id,
+            }
+            if location:
+                location.write(values)
+            else:
+                location = cls.env["stock.location"].create(values)
+            return location
+
+        cls.cold_location = ensure_location("Cold Storage", cls.warehouse.lot_stock_id)
+        cls.quarantine = ensure_location("Quarantine", cls.warehouse.view_location_id)
         cls.incoming_type = cls.env["stock.picking.type"].search(
             [
                 ("code", "=", "incoming"),
@@ -115,10 +132,104 @@ class TestPharmaTraceColdChain(TransactionCase):
         self.assertTrue(audit)
         self.assertFalse(audit.compliant)
         self.assertEqual(audit.temperature, 12.0)
+        self.assertTrue(line.temperature_exception)
 
         with self.assertRaises(UserError) as error:
             picking.button_validate()
         self.assertIn("blocked", str(error.exception).lower())
+        self.assertFalse(
+            self.env["stock.quant"].search_count(
+                [("product_id", "=", self.product.id), ("lot_id", "=", lot.id), ("location_id", "=", self.quarantine.id)]
+            )
+        )
+
+        picking.action_validate_to_quarantine()
+        self.assertEqual(picking.state, "done")
+        quarantine_quant = self.env["stock.quant"].search(
+            [("product_id", "=", self.product.id), ("lot_id", "=", lot.id), ("location_id", "=", self.quarantine.id)]
+        )
+        self.assertEqual(sum(quarantine_quant.mapped("quantity")), 1.0)
+        alert = self.env["pharmatrace.logistics.alert"].search(
+            [("alert_type", "=", "cold_chain"), ("source_model", "=", "stock.lot"), ("source_res_id", "=", lot.id)]
+        )
+        self.assertEqual(len(alert), 1)
+        self.assertEqual(alert.severity, "high")
+        self.assertTrue(alert.activity_ids)
+
+    def test_temperature_correction_never_releases_a_rejected_lot(self):
+        picking, line, lot = self._new_receipt("TEST-INS-CORRECTION", 12.0)
+        line.write({"measured_temperature": 5.0})
+        self.assertEqual(line.temperature_status, "quarantined")
+        self.assertTrue(line.temperature_exception)
+        self.assertEqual(line.location_dest_id, self.quarantine)
+        self.assertEqual(lot.cold_chain_status, "quarantined")
+        self.assertEqual(
+            self.env["pharmatrace.temperature.log"].search_count(
+                [("move_line_id", "=", line.id)]
+            ),
+            2,
+        )
+        self.assertEqual(
+            self.env["pharmatrace.logistics.alert"].search_count(
+                [("alert_type", "=", "cold_chain"), ("source_model", "=", "stock.lot"), ("source_res_id", "=", lot.id)]
+            ),
+            1,
+        )
+        with self.assertRaises(UserError):
+            picking.button_validate()
+        picking.action_validate_to_quarantine()
+        self.assertEqual(picking.state, "done")
+
+    def test_quarantine_stock_cannot_be_reserved_or_delivered(self):
+        lot = self.env["stock.lot"].create(
+            {"name": "TEST-INS-QUARANTINE-STOCK", "product_id": self.product.id, "company_id": self.company.id}
+        )
+        lot.sudo().write({"cold_chain_status": "quarantined"})
+        quant = self.env["stock.quant"].create(
+            {
+                "product_id": self.product.id,
+                "location_id": self.quarantine.id,
+                "lot_id": lot.id,
+                "inventory_quantity": 1.0,
+                "company_id": self.company.id,
+            }
+        )
+        quant.action_apply_inventory()
+        customer = self.env["res.partner"].create({"name": "Quarantine Test Clinic", "customer_rank": 1})
+        order = self.env["sale.order"].create({"partner_id": customer.id, "company_id": self.company.id})
+        self.env["sale.order.line"].create(
+            {
+                "order_id": order.id,
+                "name": self.product.display_name,
+                "product_id": self.product.id,
+                "product_uom_id": self.product.uom_id.id,
+                "product_uom_qty": 1.0,
+                "price_unit": 1.0,
+            }
+        )
+        order.action_confirm()
+        delivery = order.picking_ids.filtered(lambda picking: picking.picking_type_code == "outgoing")[:1]
+        delivery.action_assign()
+        self.assertFalse(delivery.move_line_ids.filtered(lambda move_line: move_line.lot_id == lot))
+
+        move = delivery.move_ids[:1]
+        forced_line = self.env["stock.move.line"].create(
+            {
+                "picking_id": delivery.id,
+                "move_id": move.id,
+                "product_id": self.product.id,
+                "product_uom_id": self.product.uom_id.id,
+                "quantity": 1.0,
+                "picked": True,
+                "location_id": self.quarantine.id,
+                "location_dest_id": delivery.location_dest_id.id,
+                "lot_id": lot.id,
+                "company_id": self.company.id,
+            }
+        )
+        self.assertTrue(forced_line)
+        with self.assertRaises(UserError):
+            delivery.button_validate()
 
     def test_missing_measurement_blocks_receipt(self):
         picking, line, _lot = self._new_receipt("TEST-INS-NO-TEMP")
@@ -141,6 +252,8 @@ class TestPharmaTraceColdChain(TransactionCase):
         self.assertEqual(line.location_dest_id, self.quarantine)
         with self.assertRaises(UserError):
             picking.button_validate()
+        with self.assertRaises(UserError):
+            picking.with_context(pharmatrace_allow_quarantine_receipt=True).button_validate()
 
     def test_compliant_reading_is_audited_and_allows_receipt(self):
         picking, line, lot = self._new_receipt("TEST-INS-5C", 5.0)
@@ -151,6 +264,12 @@ class TestPharmaTraceColdChain(TransactionCase):
             [("move_line_id", "=", line.id)], limit=1
         )
         self.assertTrue(audit.compliant)
+        self.assertTrue(audit.recorded_at)
+        self.assertEqual(audit.user_id, self.env.user)
+        self.assertEqual(line.temperature_user_id, self.env.user)
+        self.assertTrue(line.temperature_recorded_at)
+        self.assertEqual(lot.last_temp_user_id, self.env.user)
+        self.assertTrue(lot.last_temp_recorded_at)
         picking.button_validate()
         self.assertEqual(picking.state, "done")
 
@@ -158,7 +277,18 @@ class TestPharmaTraceColdChain(TransactionCase):
         orderpoint = self.env["stock.warehouse.orderpoint"].search(
             [("company_id", "=", self.company.id)], limit=1
         )
-        self.assertTrue(orderpoint)
+        if not orderpoint:
+            orderpoint = self.env["stock.warehouse.orderpoint"].create(
+                {
+                    "product_id": self.product.id,
+                    "location_id": self.warehouse.lot_stock_id.id,
+                    "warehouse_id": self.warehouse.id,
+                    "company_id": self.company.id,
+                    "product_min_qty": 1000.0,
+                    "product_max_qty": 2000.0,
+                    "trigger": "auto",
+                }
+            )
         orderpoint.write(
             {
                 "product_min_qty": orderpoint.qty_forecast + 1000.0,
@@ -249,11 +379,11 @@ class TestPharmaTraceColdChain(TransactionCase):
         snapshot = self.env["pharmatrace.kpi.snapshot"].sudo()._cron_update_snapshot()
 
         self.assertEqual(snapshot.snapshot_date, fields.Date.today())
-        self.assertEqual(snapshot.stockout_target, 5.0)
+        self.assertEqual(snapshot.stockout_target, 2.0)
         self.assertEqual(snapshot.service_target, 95.0)
-        self.assertEqual(snapshot.avg_delivery_target_hours, 48.0)
+        self.assertEqual(snapshot.avg_delivery_target_hours, 24.0)
         self.assertEqual(snapshot.otif_target, 95.0)
-        self.assertEqual(snapshot.cold_chain_target, 99.0)
+        self.assertEqual(snapshot.cold_chain_target, 100.0)
 
     def test_sales_confirmation_marks_stockout_for_kpi(self):
         customer = self.env["res.partner"].create(

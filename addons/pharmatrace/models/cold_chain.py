@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class ProductTemplate(models.Model):
@@ -30,17 +30,39 @@ class StockLot(models.Model):
             ("pending", "Not Yet Verified"),
             ("compliant", "Compliant"),
             ("quarantined", "Quarantined"),
+            ("opening_assumed", "Opening Stock — Assumed"),
         ],
         string="Cold-Chain Status",
         default="pending",
+        readonly=True,
         copy=False,
         index=True,
     )
     last_received_temp = fields.Float(
-        string="Last Receipt Temperature (°C)", digits=(16, 2), copy=False
+        string="Last Receipt Temperature (°C)", digits=(16, 2), readonly=True, copy=False
     )
-    last_temp_recorded_at = fields.Datetime(string="Temperature Recorded At", copy=False)
-    last_temp_user_id = fields.Many2one("res.users", string="Temperature Recorded By", copy=False)
+    last_temp_recorded_at = fields.Datetime(string="Temperature Recorded At", readonly=True, copy=False)
+    last_temp_user_id = fields.Many2one(
+        "res.users", string="Temperature Recorded By", readonly=True, copy=False
+    )
+
+    _PHARMATRACE_PROTECTED_FIELDS = {
+        "cold_chain_status",
+        "last_received_temp",
+        "last_temp_recorded_at",
+        "last_temp_user_id",
+    }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any(self._PHARMATRACE_PROTECTED_FIELDS.intersection(vals) for vals in vals_list):
+            raise AccessError(_("Cold-chain verification fields are system-managed."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and self._PHARMATRACE_PROTECTED_FIELDS.intersection(vals):
+            raise AccessError(_("Cold-chain verification fields are system-managed."))
+        return super().write(vals)
 
 
 class StockMoveLine(models.Model):
@@ -51,6 +73,13 @@ class StockMoveLine(models.Model):
     )
     temperature_recorded_at = fields.Datetime(string="Temperature Recorded At", copy=False)
     temperature_user_id = fields.Many2one("res.users", string="Recorded By", copy=False)
+    temperature_exception = fields.Boolean(
+        string="Permanent Cold-Chain Exception",
+        default=False,
+        readonly=True,
+        copy=False,
+        index=True,
+    )
     temperature_status = fields.Selection(
         [
             ("not_required", "Not Required"),
@@ -69,11 +98,14 @@ class StockMoveLine(models.Model):
         "product_id.cold_chain_max_temp",
         "measured_temperature",
         "temperature_recorded_at",
+        "temperature_exception",
     )
     def _compute_temperature_status(self):
         for line in self:
             if not line.product_id.requires_cold_chain or line.picking_code != "incoming":
                 line.temperature_status = "not_required"
+            elif line.temperature_exception:
+                line.temperature_status = "quarantined"
             elif not line.temperature_recorded_at:
                 line.temperature_status = "pending"
             elif (
@@ -87,6 +119,9 @@ class StockMoveLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        protected = {"temperature_recorded_at", "temperature_user_id", "temperature_exception"}
+        if not self.env.su and any(protected.intersection(vals) for vals in vals_list):
+            raise AccessError(_("Temperature audit metadata is system-managed."))
         lines = super().create(vals_list)
         for line, values in zip(lines, vals_list):
             if "measured_temperature" in values:
@@ -94,6 +129,13 @@ class StockMoveLine(models.Model):
         return lines
 
     def write(self, vals):
+        protected = {"temperature_recorded_at", "temperature_user_id", "temperature_exception"}
+        if not self.env.su and protected.intersection(vals):
+            raise AccessError(_("Temperature audit metadata is system-managed."))
+        if "measured_temperature" in vals and self.filtered(
+            lambda line: line.state in ("done", "cancel")
+        ):
+            raise UserError(_("A completed receipt temperature cannot be changed."))
         result = super().write(vals)
         if "measured_temperature" in vals:
             for line in self:
@@ -113,27 +155,6 @@ class StockMoveLine(models.Model):
             <= temperature
             <= self.product_id.cold_chain_max_temp
         )
-        recorded_at = fields.Datetime.now()
-        line_values = {
-            "temperature_recorded_at": recorded_at,
-            "temperature_user_id": self.env.user.id,
-        }
-        quarantine = self.env["stock.location"]
-        if not compliant:
-            quarantine = quarantine.search(
-                [
-                    ("name", "=", "Quarantine"),
-                    ("usage", "=", "internal"),
-                    ("company_id", "in", [False, self.company_id.id]),
-                ],
-                limit=1,
-            )
-            if not quarantine:
-                raise UserError(
-                    _("Create an internal location named Quarantine before recording an out-of-range receipt.")
-                )
-            line_values["location_dest_id"] = quarantine.id
-
         lot = self.lot_id
         if not lot and self.lot_name:
             lot = self.env["stock.lot"].search(
@@ -153,13 +174,43 @@ class StockMoveLine(models.Model):
                 if self.expiration_date:
                     lot_values["expiration_date"] = self.expiration_date
                 lot = self.env["stock.lot"].create(lot_values)
+
+        exception_recorded = (
+            self.temperature_exception
+            or (lot and lot.cold_chain_status == "quarantined")
+            or not compliant
+        )
+        recorded_at = fields.Datetime.now()
+        line_values = {
+            "temperature_recorded_at": recorded_at,
+            "temperature_user_id": self.env.user.id,
+        }
+        quarantine = self.env["stock.location"]
+        if exception_recorded:
+            quarantine = quarantine.search(
+                [
+                    ("name", "=", "Quarantine"),
+                    ("usage", "=", "internal"),
+                    ("company_id", "in", [False, self.company_id.id]),
+                ],
+                limit=1,
+            )
+            if not quarantine:
+                raise UserError(
+                    _("Create an internal location named Quarantine before recording an out-of-range receipt.")
+                )
+            line_values["location_dest_id"] = quarantine.id
+            line_values["temperature_exception"] = True
+        if lot:
             line_values["lot_id"] = lot.id
 
         super(StockMoveLine, self).write(line_values)
         if lot:
-            lot.write(
+            lot.sudo().write(
                 {
-                    "cold_chain_status": "compliant" if compliant else "quarantined",
+                    "cold_chain_status": "quarantined"
+                    if exception_recorded
+                    else "compliant",
                     "last_received_temp": temperature,
                     "last_temp_recorded_at": recorded_at,
                     "last_temp_user_id": self.env.user.id,
@@ -177,9 +228,31 @@ class StockMoveLine(models.Model):
                 "recorded_at": recorded_at,
                 "user_id": self.env.user.id,
                 "compliant": compliant,
-                "quarantine_location_id": quarantine.id if quarantine else False,
+                "quarantine_location_id": quarantine.id if exception_recorded else False,
             }
         )
+        if not compliant:
+            source_model = "stock.lot" if lot else "stock.picking"
+            source = lot or self.picking_id
+            self.env["pharmatrace.logistics.alert"].sudo()._upsert_alert(
+                "cold_chain",
+                source_model,
+                source,
+                _("Cold-chain exception: %s") % (lot.name if lot else self.picking_id.name),
+                "high",
+                _(
+                    "Receipt %(picking)s recorded %(temperature).2f °C for %(product)s. "
+                    "Allowed range: %(minimum).2f–%(maximum).2f °C. Keep the batch isolated in Quarantine."
+                )
+                % {
+                    "picking": self.picking_id.name,
+                    "temperature": temperature,
+                    "product": self.product_id.display_name,
+                    "minimum": self.product_id.cold_chain_min_temp,
+                    "maximum": self.product_id.cold_chain_max_temp,
+                },
+                self.product_id.responsible_id or self.env.user,
+            )
 
 
 class PharmaTraceTemperatureLog(models.Model):
@@ -212,6 +285,66 @@ class PharmaTraceTemperatureLog(models.Model):
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
+    pharmatrace_has_quarantine_exception = fields.Boolean(
+        compute="_compute_pharmatrace_has_quarantine_exception"
+    )
+
+    @api.depends(
+        "picking_type_code",
+        "state",
+        "move_line_ids.temperature_status",
+        "move_line_ids.quantity",
+    )
+    def _compute_pharmatrace_has_quarantine_exception(self):
+        for picking in self:
+            picking.pharmatrace_has_quarantine_exception = bool(
+                picking.picking_type_code == "incoming"
+                and picking.state not in ("done", "cancel")
+                and picking.move_line_ids.filtered(
+                    lambda line: line.quantity > 0
+                    and line.product_id.requires_cold_chain
+                    and line.temperature_status == "quarantined"
+                )
+            )
+
+    def _pharmatrace_quarantine_location(self):
+        self.ensure_one()
+        return self.env["stock.location"].search(
+            [
+                ("name", "=", "Quarantine"),
+                ("usage", "=", "internal"),
+                ("company_id", "in", [False, self.company_id.id]),
+            ],
+            limit=1,
+        )
+
+    def action_validate_to_quarantine(self):
+        for picking in self:
+            if picking.picking_type_code != "incoming" or picking.state in ("done", "cancel"):
+                raise UserError(_("Only an open incoming receipt can be received into Quarantine."))
+            cold_lines = picking.move_line_ids.filtered(
+                lambda line: line.product_id.requires_cold_chain and line.quantity > 0
+            )
+            rejected = cold_lines.filtered(
+                lambda line: line.temperature_status == "quarantined"
+            )
+            if not rejected:
+                raise UserError(_("This receipt has no cold-chain exception to receive into Quarantine."))
+            if cold_lines.filtered(lambda line: not line.temperature_recorded_at or not line.lot_id):
+                raise UserError(_("Every refrigerated line must have a recorded temperature and lot."))
+            quarantine = picking._pharmatrace_quarantine_location()
+            if not quarantine or rejected.filtered(
+                lambda line: line.location_dest_id != quarantine
+            ):
+                raise UserError(_("The rejected batch must be directed to the Quarantine location."))
+        # This path is reached only through this guarded action. Call Odoo's
+        # stock validation directly instead of relying on a caller-controlled
+        # context key that could be forged over RPC.
+        result = True
+        for picking in self:
+            result = super(StockPicking, picking).button_validate()
+        return result
+
     def button_validate(self):
         for picking in self.filtered(
             lambda record: record.picking_type_code == "incoming" and record.state not in ("done", "cancel")
@@ -233,11 +366,42 @@ class StockPicking(models.Model):
                     _("Receipt blocked: record a temperature for each refrigerated product first (%s).")
                     % names
                 )
+            missing_lot = cold_lines.filtered(lambda line: not line.lot_id)
+            if missing_lot:
+                raise UserError(
+                    _("Receipt blocked: record a lot for every refrigerated product.")
+                )
             rejected = cold_lines.filtered(lambda line: line.temperature_status == "quarantined")
             if rejected:
                 lots = ", ".join(rejected.mapped("lot_id.name")) or _("the recorded batch")
                 raise UserError(
-                    _("Receipt blocked: batch %(lots)s is out of range and has been routed to Quarantine.")
+                    _(
+                        "Receipt blocked: batch %(lots)s is quarantined. Use “Receive into Quarantine” "
+                        "to record isolated stock; it will not be available for customer delivery."
+                    )
+                    % {"lots": lots}
+                )
+
+        for picking in self.filtered(
+            lambda record: record.picking_type_code == "outgoing"
+            and record.state not in ("done", "cancel")
+        ):
+            cold_lines = picking.move_line_ids.filtered(
+                lambda line: line.product_id.requires_cold_chain and line.quantity > 0
+            )
+            missing_lot = cold_lines.filtered(lambda line: not line.lot_id)
+            if missing_lot:
+                raise UserError(
+                    _("Delivery blocked: every refrigerated product must be assigned to a lot.")
+                )
+            restricted = cold_lines.filtered(
+                lambda line: line.lot_id.cold_chain_status
+                in ("pending", "quarantined")
+            )
+            if restricted:
+                lots = ", ".join(restricted.mapped("lot_id.name"))
+                raise UserError(
+                    _("Delivery blocked: refrigerated batch(es) %(lots)s are not released for sale.")
                     % {"lots": lots}
                 )
         return super().button_validate()

@@ -12,6 +12,20 @@ from odoo import fields
 
 
 company = env.company
+language_model = env["res.lang"]
+french = language_model.with_context(active_test=False).search(
+    [("code", "=", "fr_FR")], limit=1
+)
+if not french:
+    french = language_model._create_lang("fr_FR")
+if not french.active:
+    language_wizard = env["base.language.install"].create(
+        {"lang_ids": [(6, 0, [french.id])]}
+    )
+    language_wizard.lang_install()
+if env.user.lang != "fr_FR":
+    env.user.sudo().write({"lang": "fr_FR"})
+
 company_name = "Oriental Pharma Distribution"
 morocco = env["res.country"].search([("code", "=", "MA")], limit=1)
 company.write({"name": company_name})
@@ -33,20 +47,20 @@ else:
     warehouse.write({"name": "Oujda Central Warehouse", "code": "OPD"})
 
 
-def ensure_location(name, barcode):
+def ensure_location(name, barcode, parent=None):
     Location = env["stock.location"]
     location = Location.search(
         [
             ("name", "=", name),
-            ("location_id", "=", warehouse.lot_stock_id.id),
             ("company_id", "=", company.id),
         ],
         limit=1,
     )
+    parent = parent or warehouse.lot_stock_id
     values = {
         "name": name,
         "usage": "internal",
-        "location_id": warehouse.lot_stock_id.id,
+        "location_id": parent.id,
         "company_id": company.id,
         "barcode": barcode,
     }
@@ -59,8 +73,9 @@ def ensure_location(name, barcode):
 
 ambient = ensure_location("Ambient Storage", "OPD-AMB")
 cold = ensure_location("Cold Storage", "OPD-COLD")
-quarantine = ensure_location("Quarantine", "OPD-QUAR")
+quarantine = ensure_location("Quarantine", "OPD-QUAR", parent=warehouse.view_location_id)
 fefo = env.ref("product_expiry.removal_fefo").id
+ambient.write({"removal_strategy_id": fefo})
 cold.write({"removal_strategy_id": fefo})
 warehouse.lot_stock_id.write({"removal_strategy_id": fefo})
 
@@ -274,6 +289,20 @@ for code, spec in product_specs.items():
     else:
         env["stock.warehouse.orderpoint"].create(orderpoint_values)
 
+# Older seed runs placed reorder rules on the storage sublocations as well as
+# the warehouse stock root. Keep those records for auditability, but disable
+# them so the same nested stock is not replenished twice.
+obsolete_orderpoints = env["stock.warehouse.orderpoint"].search(
+    [
+        ("product_id", "in", [product.id for product in seed_products.values()]),
+        ("location_id", "in", [ambient.id, cold.id]),
+        ("company_id", "=", company.id),
+        ("active", "=", True),
+    ]
+)
+if obsolete_orderpoints:
+    obsolete_orderpoints.write({"active": False})
+
 
 lot_specs = [
     ("INS-100", "INS-OUJ-2601", "2027-06-30", 18.0),
@@ -306,16 +335,16 @@ for product_code, lot_name, expiry, quantity in lot_specs:
     if product.product_tmpl_id.requires_cold_chain:
         lot_values.update(
             {
-                "cold_chain_status": "compliant",
-                "last_received_temp": 5.0,
-                "last_temp_recorded_at": fields.Datetime.now(),
-                "last_temp_user_id": env.user.id,
+                "cold_chain_status": "opening_assumed",
+                "last_received_temp": False,
+                "last_temp_recorded_at": False,
+                "last_temp_user_id": False,
             }
         )
     if lot:
-        lot.write(lot_values)
+        lot.sudo().write(lot_values)
     else:
-        lot = env["stock.lot"].create(lot_values)
+        lot = env["stock.lot"].sudo().create(lot_values)
 
     location = product_specs[product_code]["stock_location"]
     quant = env["stock.quant"].search(

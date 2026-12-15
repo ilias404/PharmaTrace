@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_stock_picking_form_pharmatrace_quarantine" model="ir.ui.view">
+        <field name="name">stock.picking.form.pharmatrace.quarantine</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_validate_to_quarantine" type="object"
+                        string="Receive into Quarantine" class="btn-danger"
+                        invisible="not pharmatrace_has_quarantine_exception"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <field name="pharmatrace_has_quarantine_exception" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_product_template_form_cold_chain" model="ir.ui.view">
         <field name="name">product.template.form.pharmatrace.cold.chain</field>
         <field name="model">product.template</field>
@@ -38,7 +54,9 @@
         <field name="inherit_id" ref="stock.view_production_lot_form"/>
         <field name="arch" type="xml">
             <field name="product_id" position="after">
-                <field name="cold_chain_status" widget="badge"/>
+                <field name="cold_chain_status" widget="badge"
+                       decoration-warning="cold_chain_status in ('pending', 'opening_assumed')"
+                       decoration-danger="cold_chain_status == 'quarantined'"/>
                 <field name="last_received_temp"/>
                 <field name="last_temp_recorded_at"/>
                 <field name="last_temp_user_id"/>

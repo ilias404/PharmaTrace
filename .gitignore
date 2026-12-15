@@ -15,7 +15,8 @@ venv/
 # Odoo logs, filestore, and local database exports
 *.log
 filestore/
-data/
+/data/
+backups/
 *.dump
 *.sql
 *.sql.gz
@@ -32,3 +33,4 @@ Desktop.ini
 # Local project brief copies (keep on the machine; do not publish assignment material)
 /PharmaTrace — Brief de projet.md
 /PharmaTrace — Brief de projet.pdf
+/PharmaTrace-review.md

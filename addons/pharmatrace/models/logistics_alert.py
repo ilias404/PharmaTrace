@@ -4,7 +4,7 @@ from odoo import api, fields, models, _
 class PharmaTraceLogisticsAlert(models.Model):
     _name = "pharmatrace.logistics.alert"
     _description = "PharmaTrace Logistics Alert"
-    _order = "severity desc, create_date desc"
+    _order = "severity_rank desc, create_date desc"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
     name = fields.Char(string="Alert", required=True, index=True)
@@ -25,6 +25,7 @@ class PharmaTraceLogisticsAlert(models.Model):
         default="medium",
         index=True,
     )
+    severity_rank = fields.Integer(compute="_compute_severity_rank", store=True, index=True)
     description = fields.Text()
     user_id = fields.Many2one(
         "res.users",
@@ -44,6 +45,12 @@ class PharmaTraceLogisticsAlert(models.Model):
     source_res_id = fields.Integer(index=True)
     company_id = fields.Many2one("res.company", default=lambda self: self.env.company, index=True)
     active = fields.Boolean(default=True)
+
+    @api.depends("severity")
+    def _compute_severity_rank(self):
+        ranks = {"low": 1, "medium": 2, "high": 3}
+        for alert in self:
+            alert.severity_rank = ranks.get(alert.severity, 0)
 
     def action_close(self):
         self.write({"active": False, "date_closed": fields.Datetime.now()})

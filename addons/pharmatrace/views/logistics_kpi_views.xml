@@ -29,7 +29,7 @@
                                     <div class="border rounded p-3 h-100">
                                         <div class="text-muted">Stockout rate</div>
                                         <div class="fs-3"><field name="stockout_rate"/>%</div>
-                                        <small>Target ≤ <field name="stockout_target"/>%</small>
+                                        <small>Target &lt; <field name="stockout_target"/>%</small>
                                     </div>
                                 </div>
                                 <div class="col-6 col-lg-4">
