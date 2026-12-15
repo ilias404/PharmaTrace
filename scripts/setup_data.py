@@ -1,11 +1,10 @@
-"""Idempotently seed PharmaTrace demo data from an Odoo shell.
+"""Load the PharmaTrace demonstration company into Odoo.
 
-Run from the project root with:
-    Get-Content -Raw scripts/setup_data.py | docker compose exec -T odoo sh -c 'odoo shell ...'
+Run from the project root with: scripts/setup_data.ps1 (PowerShell)
 
-This script uses Odoo's ORM and Inventory adjustment workflow. Re-running it
-sets each seed lot back to its declared opening quantity; it does not delete
-records or add the quantities again.
+Creates the company, warehouse, locations, products, partners, reorder rules,
+45 days of activity history (first run only) and the opening stock.
+Safe to run again: it only resets the opening stock to its initial quantities.
 """
 
 from odoo import fields
@@ -23,8 +22,11 @@ if not french.active:
         {"lang_ids": [(6, 0, [french.id])]}
     )
     language_wizard.lang_install()
-if env.user.lang != "fr_FR":
-    env.user.sudo().write({"lang": "fr_FR"})
+# The shell runs as the system user: switch both it and the admin login to French.
+admin_user = env.ref("base.user_admin", raise_if_not_found=False)
+(env.user | (admin_user or env["res.users"])).sudo().write({"lang": "fr_FR"})
+# Run the rest of the script in French so alert and KPI names are created in French.
+env = env(context=dict(env.context, lang="fr_FR"))
 
 company_name = "Oriental Pharma Distribution"
 morocco = env["res.country"].search([("code", "=", "MA")], limit=1)
@@ -41,10 +43,10 @@ company.partner_id.write(
 warehouse = env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1)
 if not warehouse:
     warehouse = env["stock.warehouse"].create(
-        {"name": "Oujda Central Warehouse", "code": "OPD", "company_id": company.id}
+        {"name": "Entrepôt central Oujda", "code": "OPD", "company_id": company.id}
     )
 else:
-    warehouse.write({"name": "Oujda Central Warehouse", "code": "OPD"})
+    warehouse.write({"name": "Entrepôt central Oujda", "code": "OPD"})
 
 
 def ensure_location(name, barcode, parent=None):
@@ -71,9 +73,9 @@ def ensure_location(name, barcode, parent=None):
     return location
 
 
-ambient = ensure_location("Ambient Storage", "OPD-AMB")
-cold = ensure_location("Cold Storage", "OPD-COLD")
-quarantine = ensure_location("Quarantine", "OPD-QUAR", parent=warehouse.view_location_id)
+ambient = ensure_location("Zone ambiante", "OPD-AMB")
+cold = ensure_location("Chambre froide", "OPD-COLD")
+quarantine = ensure_location("Quarantaine", "OPD-QUAR", parent=warehouse.view_location_id)
 fefo = env.ref("product_expiry.removal_fefo").id
 ambient.write({"removal_strategy_id": fefo})
 cold.write({"removal_strategy_id": fefo})
@@ -120,12 +122,12 @@ customers = {
 }
 
 Category = env["product.category"]
-ambient_category = Category.search([("name", "=", "Pharmaceuticals — Ambient")], limit=1)
+ambient_category = Category.search([("name", "=", "Médicaments — Ambiant")], limit=1)
 if not ambient_category:
-    ambient_category = Category.create({"name": "Pharmaceuticals — Ambient"})
-cold_category = Category.search([("name", "=", "Pharmaceuticals — Cold Chain")], limit=1)
+    ambient_category = Category.create({"name": "Médicaments — Ambiant"})
+cold_category = Category.search([("name", "=", "Médicaments — Chaîne du froid")], limit=1)
 if not cold_category:
-    cold_category = Category.create({"name": "Pharmaceuticals — Cold Chain"})
+    cold_category = Category.create({"name": "Médicaments — Chaîne du froid"})
 
 for category, destination in (
     (ambient_category, ambient),
@@ -152,7 +154,7 @@ for category, destination in (
 
 product_specs = {
     "INS-100": {
-        "name": "Human Insulin 100 IU/ml — 10 ml vial",
+        "name": "Insuline humaine 100 UI/ml — flacon 10 ml",
         "category": cold_category,
         "cold_chain": True,
         "min_temp": 2.0,
@@ -167,7 +169,7 @@ product_specs = {
         "stock_location": cold,
     },
     "VAC-MMR": {
-        "name": "MMR Vaccine — Single Dose",
+        "name": "Vaccin ROR — dose unique",
         "category": cold_category,
         "cold_chain": True,
         "min_temp": 2.0,
@@ -182,7 +184,7 @@ product_specs = {
         "stock_location": cold,
     },
     "PARA-500": {
-        "name": "Paracetamol 500 mg — 20 tablets",
+        "name": "Paracétamol 500 mg — 20 comprimés",
         "category": ambient_category,
         "cold_chain": False,
         "min_temp": 2.0,
@@ -197,7 +199,7 @@ product_specs = {
         "stock_location": ambient,
     },
     "AMOX-500": {
-        "name": "Amoxicillin 500 mg — 16 capsules",
+        "name": "Amoxicilline 500 mg — 16 gélules",
         "category": ambient_category,
         "cold_chain": False,
         "min_temp": 2.0,
@@ -289,19 +291,159 @@ for code, spec in product_specs.items():
     else:
         env["stock.warehouse.orderpoint"].create(orderpoint_values)
 
-# Older seed runs placed reorder rules on the storage sublocations as well as
-# the warehouse stock root. Keep those records for auditability, but disable
-# them so the same nested stock is not replenished twice.
-obsolete_orderpoints = env["stock.warehouse.orderpoint"].search(
-    [
-        ("product_id", "in", [product.id for product in seed_products.values()]),
-        ("location_id", "in", [ambient.id, cold.id]),
-        ("company_id", "=", company.id),
-        ("active", "=", True),
-    ]
-)
-if obsolete_orderpoints:
-    obsolete_orderpoints.write({"active": False})
+
+# ---------------------------------------------------------------------------
+# Activity history (runs once)
+# ---------------------------------------------------------------------------
+# The dashboard needs a "before" picture of the 4 problems: late deliveries,
+# stock-outs and one cold-chain incident. Everything is created through the
+# normal Odoo flows (purchase -> receipt with temperature -> sale -> delivery),
+# then dated in the past. Each historical lot is fully delivered, so the
+# history leaves no stock behind.
+import random
+from datetime import timedelta
+
+HISTORY_DAYS = 45  # 45 days of activity, so every 30-day KPI window is full
+history_done = env["sale.order"].search_count([("client_order_ref", "=like", "HIST-%")])
+if not history_done:
+    # Pause automatic reordering while the past is replayed, so it leaves no
+    # draft purchase requests behind. It is switched back on at the end.
+    seed_orderpoints = env["stock.warehouse.orderpoint"].search(
+        [("product_id", "in", [product.id for product in seed_products.values()])]
+    )
+    seed_orderpoints.write({"trigger": "manual"})
+    rng = random.Random(2026)
+    now = fields.Datetime.now().replace(minute=0, second=0, microsecond=0)
+    start = now - timedelta(days=HISTORY_DAYS)
+    customer_list = list(customers.values())
+    qty_range = {"INS-100": (2, 4), "VAC-MMR": (2, 4), "PARA-500": (10, 30), "AMOX-500": (5, 15)}
+
+    # 1. Plan the customer orders: 1 or 2 per day, about 1 in 5 delivered late.
+    orders = []
+    for day in range(HISTORY_DAYS, 0, -1):
+        for _index in range(rng.choice((1, 1, 2))):
+            order_date = now - timedelta(days=day) + timedelta(hours=rng.randint(-2, 6))
+            code = rng.choice(list(qty_range))
+            late = rng.random() < 0.2
+            delay = timedelta(hours=rng.randint(72, 100)) if late else timedelta(hours=rng.randint(4, 20))
+            orders.append(
+                {
+                    "date": order_date,
+                    "code": code,
+                    "qty": rng.randint(*qty_range[code]),
+                    "customer": rng.choice(customer_list),
+                    "done": order_date + delay,
+                    "late": late,
+                }
+            )
+    # Two recent late orders were caused by a stock-out.
+    for order in [o for o in orders if o["late"] and o["date"] > now - timedelta(days=25)][:2]:
+        order["stockout"] = True
+
+    # 2. Plan one supplier receipt per product and per week, sized to that week's demand.
+    receipts = []
+    for week in range(HISTORY_DAYS // 7 + 1):
+        week_start = start + timedelta(days=7 * week)
+        week_end = week_start + timedelta(days=7)
+        for code in qty_range:
+            qty = sum(o["qty"] for o in orders if o["code"] == code and week_start <= o["date"] < week_end)
+            if qty:
+                receipts.append(
+                    {
+                        "date": week_start - timedelta(hours=6),
+                        "code": code,
+                        "qty": qty,
+                        "lot": f"HIST-{code}-W{week + 1}",
+                        "temp": round(rng.uniform(3.5, 6.5), 1),
+                    }
+                )
+    # One refrigerated delivery arrived too warm: it is received into Quarantine.
+    receipts.append(
+        {
+            "date": now - timedelta(days=12),
+            "code": "VAC-MMR",
+            "qty": 10,
+            "lot": "HIST-VAC-MMR-REJ",
+            "temp": 10.5,
+            "rejected": True,
+        }
+    )
+
+    def backdate_picking(picking, done, deadline=None):
+        values = {"date_done": done, "scheduled_date": deadline or done}
+        if deadline:
+            values["date_deadline"] = deadline
+        picking.write(values)
+        picking.move_ids.write({"date": done})
+        picking.move_line_ids.write({"date": done})
+
+    def history_receipt(spec):
+        product = seed_products[spec["code"]]
+        purchase = env["purchase.order"].create(
+            {
+                "partner_id": product_specs[spec["code"]]["supplier"].id,
+                "order_line": [(0, 0, {"product_id": product.id, "product_qty": spec["qty"]})],
+            }
+        )
+        purchase.button_confirm()
+        receipt = purchase.picking_ids[:1]
+        line = receipt.move_line_ids[:1]
+        values = {"lot_name": spec["lot"], "quantity": spec["qty"]}
+        if product.requires_cold_chain:
+            values["measured_temperature"] = spec["temp"]
+        line.write(values)
+        if spec.get("rejected"):
+            receipt.action_validate_to_quarantine()
+            env["pharmatrace.logistics.alert"].search(
+                [("alert_type", "=", "cold_chain"), ("name", "like", spec["lot"])]
+            ).action_close()
+        else:
+            receipt.button_validate()
+        purchase.write({"date_order": spec["date"], "date_approve": spec["date"]})
+        backdate_picking(receipt, spec["date"])
+        logs = env["pharmatrace.temperature.log"].search([("picking_id", "=", receipt.id)])
+        logs.write({"recorded_at": spec["date"]})
+        if line.lot_id and product.requires_cold_chain:
+            line.lot_id.write({"last_temp_recorded_at": spec["date"]})
+
+    def history_order(spec):
+        product = seed_products[spec["code"]]
+        order = env["sale.order"].create(
+            {
+                "partner_id": spec["customer"].id,
+                "client_order_ref": "HIST-%s" % spec["date"].strftime("%Y%m%d%H%M"),
+                "order_line": [(0, 0, {"product_id": product.id, "product_uom_qty": spec["qty"]})],
+            }
+        )
+        order.action_confirm()
+        delivery = order.picking_ids[:1]
+        delivery.action_assign()
+        delivery.move_ids.write({"picked": True})
+        delivery.button_validate()
+        promised = spec["date"] + timedelta(days=1)
+        order.write({"date_order": spec["date"], "commitment_date": promised})
+        if spec.get("stockout"):
+            order.order_line.write({"pharmatrace_stockout": True})
+        backdate_picking(delivery, spec["done"], promised)
+
+    events = [(r["date"], 0, r) for r in receipts] + [(o["date"], 1, o) for o in orders]
+    for _date, kind, spec in sorted(events, key=lambda event: (event[0], event[1])):
+        if kind == 0:
+            history_receipt(spec)
+        else:
+            history_order(spec)
+
+    seed_orderpoints.write({"trigger": "auto"})
+    leftover_requests = env["purchase.order"].search([("state", "in", ("draft", "sent"))])
+    leftover_requests.button_cancel()
+    leftover_requests.unlink()
+
+    # One KPI snapshot per past day, so the history graph shows a trend.
+    for day in range(29, 0, -1):
+        env["pharmatrace.kpi.snapshot"].sudo()._cron_update_snapshot(fields.Date.today() - timedelta(days=day))
+    print(f"History created: {len(orders)} customer orders, {len(receipts)} supplier receipts.")
+
+
 
 
 lot_specs = [
@@ -333,18 +475,19 @@ for product_code, lot_name, expiry, quantity in lot_specs:
         "expiration_date": expiry_datetime,
     }
     if product.product_tmpl_id.requires_cold_chain:
+        # Opening stock was checked on arrival: compliant at 5 °C.
         lot_values.update(
             {
-                "cold_chain_status": "opening_assumed",
-                "last_received_temp": False,
-                "last_temp_recorded_at": False,
-                "last_temp_user_id": False,
+                "cold_chain_status": "compliant",
+                "last_received_temp": 5.0,
+                "last_temp_recorded_at": fields.Datetime.now(),
+                "last_temp_user_id": env.user.id,
             }
         )
     if lot:
-        lot.sudo().write(lot_values)
+        lot.write(lot_values)
     else:
-        lot = env["stock.lot"].sudo().create(lot_values)
+        lot = env["stock.lot"].create(lot_values)
 
     location = product_specs[product_code]["stock_location"]
     quant = env["stock.quant"].search(

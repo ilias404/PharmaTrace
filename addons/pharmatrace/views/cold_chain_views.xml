@@ -55,7 +55,7 @@
         <field name="arch" type="xml">
             <field name="product_id" position="after">
                 <field name="cold_chain_status" widget="badge"
-                       decoration-warning="cold_chain_status in ('pending', 'opening_assumed')"
+                       decoration-warning="cold_chain_status == 'pending'"
                        decoration-danger="cold_chain_status == 'quarantined'"/>
                 <field name="last_received_temp"/>
                 <field name="last_temp_recorded_at"/>

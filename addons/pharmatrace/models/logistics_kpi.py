@@ -1,4 +1,9 @@
+from datetime import datetime, time, timedelta
+
 from odoo import api, fields, models, _
+
+# KPIs are calculated over the last 30 days (rolling window).
+KPI_WINDOW_DAYS = 30
 
 
 class SaleOrderLine(models.Model):
@@ -22,14 +27,12 @@ class SaleOrder(models.Model):
         return result
 
     def _mark_pharmatrace_stockouts(self):
+        """A line is a stock-out when the stock cannot cover it at confirmation."""
         for line in self.mapped("order_line").filtered(
             lambda item: item.product_id.is_storable and item.product_uom_qty > 0
         ):
             moves = line.move_ids.filtered(lambda move: move.state not in ("done", "cancel"))
-            if any(
-                move.product_uom_qty - move.forecast_availability > 0.000001
-                for move in moves
-            ):
+            if any(move.product_uom_qty - move.forecast_availability > 0.000001 for move in moves):
                 line.pharmatrace_stockout = True
 
 
@@ -74,118 +77,136 @@ class PharmaTraceKpiSnapshot(models.Model):
                 "date": fields.Date.to_string(snapshot.snapshot_date) or "",
             }
 
+    @staticmethod
+    def _on_time(done, deadline):
+        """Delivered on time = delivered on or before the promised day."""
+        return bool(done and deadline and done.date() <= deadline.date())
+
+    @staticmethod
+    def _pct(part, total):
+        return round(100.0 * part / total, 2) if total else 0.0
+
     @api.model
-    def _cron_update_snapshot(self):
+    def _cron_update_snapshot(self, as_of_date=None):
+        """Compute the 5 KPIs over the 30 days ending on ``as_of_date``
+        (today by default) and store them as that day's snapshot."""
         company = self.env.company
+        as_of_date = as_of_date or fields.Date.today()
+        is_today = as_of_date == fields.Date.today()
+        end = fields.Datetime.now() if is_today else datetime.combine(as_of_date, time.max)
+        start = datetime.combine(as_of_date - timedelta(days=KPI_WINDOW_DAYS - 1), time.min)
+
+        # 1. Stock-out rate: order lines that could not be served from stock.
         order_lines = self.env["sale.order.line"].search(
             [
                 ("order_id.state", "in", ("sale", "done")),
                 ("order_id.company_id", "=", company.id),
+                ("order_id.date_order", ">=", start),
+                ("order_id.date_order", "<=", end),
                 ("display_type", "=", False),
                 ("product_id.is_storable", "=", True),
                 ("product_uom_qty", ">", 0),
             ]
         )
-
-        # Recheck open, unfulfilled lines daily so shortages discovered after order
-        # confirmation are included in the stockout numerator.
-        for line in order_lines.filtered(
-            lambda item: item.qty_delivered + 0.000001 < item.product_uom_qty
-        ):
-            if not line.pharmatrace_stockout and any(
-                move.state not in ("done", "cancel")
-                and move.product_uom_qty - move.forecast_availability > 0.000001
-                for move in line.move_ids
+        if is_today:
+            # Shortages discovered after confirmation also count.
+            for line in order_lines.filtered(
+                lambda item: not item.pharmatrace_stockout and item.qty_delivered + 0.000001 < item.product_uom_qty
             ):
-                line.pharmatrace_stockout = True
-
-        total_lines = len(order_lines)
+                if any(
+                    move.state not in ("done", "cancel")
+                    and move.product_uom_qty - move.forecast_availability > 0.000001
+                    for move in line.move_ids
+                ):
+                    line.pharmatrace_stockout = True
         stockout_lines = len(order_lines.filtered("pharmatrace_stockout"))
+
+        # 2. Service rate: share of ordered quantity delivered in full and on time.
         total_ordered_qty = sum(order_lines.mapped("product_uom_qty"))
         on_time_full_qty = 0.0
-
         for line in order_lines:
-            if line.qty_delivered + 0.000001 < line.product_uom_qty:
-                continue
-            done_pickings = line.move_ids.mapped("picking_id").filtered(
-                lambda picking: picking.picking_type_code == "outgoing" and picking.state == "done"
+            pickings = line.move_ids.mapped("picking_id").filtered(
+                lambda picking: picking.picking_type_code == "outgoing"
+                and picking.state == "done"
+                and picking.date_done <= end
             )
-            if not done_pickings:
+            delivered = sum(
+                line.move_ids.filtered(lambda move: move.state == "done" and move.picking_id in pickings).mapped(
+                    "quantity"
+                )
+            )
+            if not pickings or delivered + 0.000001 < line.product_uom_qty:
                 continue
-            timely = True
-            for picking in done_pickings:
-                deadline = line.order_id.commitment_date or picking.date_deadline or picking.scheduled_date
-                if not deadline or not picking.date_done or picking.date_done > deadline:
-                    timely = False
-                    break
-            if timely:
+            deadline = line.order_id.commitment_date
+            if all(self._on_time(p.date_done, deadline or p.date_deadline or p.scheduled_date) for p in pickings):
                 on_time_full_qty += line.product_uom_qty
 
+        # 3 and 4. Average delivery time and OTIF, per completed delivery.
         deliveries = self.env["stock.picking"].search(
             [
                 ("company_id", "=", company.id),
                 ("picking_type_code", "=", "outgoing"),
                 ("state", "=", "done"),
                 ("sale_id", "!=", False),
+                ("date_done", ">=", start),
+                ("date_done", "<=", end),
             ]
         )
         delivery_hours = []
         otif_deliveries = 0
         for picking in deliveries:
-            if picking.date_done and picking.sale_id.date_order:
-                hours = (picking.date_done - picking.sale_id.date_order).total_seconds() / 3600.0
+            order = picking.sale_id
+            if order.date_order:
+                hours = (picking.date_done - order.date_order).total_seconds() / 3600.0
                 if hours >= 0:
                     delivery_hours.append(hours)
-
-            moves = picking.move_ids.filtered(
-                lambda move: move.state != "cancel" and move.product_id.is_storable
-            )
-            fully_delivered = bool(moves) and all(
-                move.quantity + 0.000001 >= move.product_uom_qty for move in moves
-            )
-            deadline = picking.sale_id.commitment_date or picking.date_deadline or picking.scheduled_date
-            on_time = bool(deadline and picking.date_done and picking.date_done <= deadline)
-            if fully_delivered and on_time:
+            moves = picking.move_ids.filtered(lambda move: move.state != "cancel" and move.product_id.is_storable)
+            in_full = bool(moves) and all(move.quantity + 0.000001 >= move.product_uom_qty for move in moves)
+            deadline = order.commitment_date or picking.date_deadline or picking.scheduled_date
+            if in_full and self._on_time(picking.date_done, deadline):
                 otif_deliveries += 1
 
-        sensitive_logs = self.env["pharmatrace.temperature.log"].search(
+        # 5. Cold-chain compliance: refrigerated receipt lines where every
+        # temperature reading was inside the allowed range.
+        logs = self.env["pharmatrace.temperature.log"].search(
             [
                 ("company_id", "=", company.id),
                 ("product_id.requires_cold_chain", "=", True),
+                ("recorded_at", ">=", start),
+                ("recorded_at", "<=", end),
             ]
         )
-        sensitive_receipts = len(sensitive_logs)
-        compliant_receipts = len(sensitive_logs.filtered("compliant"))
-        now_date = fields.Date.today()
+        receipt_lines = {}
+        for log in logs:
+            key = log.move_line_id.id or ("log", log.id)
+            receipt_lines[key] = receipt_lines.get(key, True) and log.compliant
+        sensitive_receipts = len(receipt_lines)
+        compliant_receipts = sum(1 for ok in receipt_lines.values() if ok)
+
         values = {
-            "snapshot_date": now_date,
+            "snapshot_date": as_of_date,
             "company_id": company.id,
-            # Keep existing daily snapshots aligned when target definitions change.
             "stockout_target": 2.0,
             "service_target": 95.0,
             "avg_delivery_target_hours": 24.0,
             "otif_target": 95.0,
             "cold_chain_target": 100.0,
             "stockout_lines": stockout_lines,
-            "total_order_lines": total_lines,
-            "stockout_rate": round(100.0 * stockout_lines / total_lines, 2) if total_lines else 0.0,
+            "total_order_lines": len(order_lines),
+            "stockout_rate": self._pct(stockout_lines, len(order_lines)),
             "on_time_full_qty": on_time_full_qty,
             "total_ordered_qty": total_ordered_qty,
-            "service_rate": round(100.0 * on_time_full_qty / total_ordered_qty, 2) if total_ordered_qty else 0.0,
+            "service_rate": self._pct(on_time_full_qty, total_ordered_qty),
             "avg_delivery_hours": round(sum(delivery_hours) / len(delivery_hours), 2) if delivery_hours else 0.0,
             "completed_deliveries": len(deliveries),
             "otif_deliveries": otif_deliveries,
             "total_delivery_count": len(deliveries),
-            "otif_rate": round(100.0 * otif_deliveries / len(deliveries), 2) if deliveries else 0.0,
+            "otif_rate": self._pct(otif_deliveries, len(deliveries)),
             "compliant_receipts": compliant_receipts,
             "sensitive_receipts": sensitive_receipts,
-            "cold_chain_compliance": round(100.0 * compliant_receipts / sensitive_receipts, 2)
-            if sensitive_receipts
-            else 0.0,
+            "cold_chain_compliance": self._pct(compliant_receipts, sensitive_receipts),
         }
-        snapshot = self.search(
-            [("snapshot_date", "=", now_date), ("company_id", "=", company.id)], limit=1
-        )
+        snapshot = self.search([("snapshot_date", "=", as_of_date), ("company_id", "=", company.id)], limit=1)
         if snapshot:
             snapshot.write(values)
         else:

@@ -1,464 +1,985 @@
-#. module: pharmatrace
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pharmatrace
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: PharmaTrace 19.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 23:00+0000\n"
+"PO-Revision-Date: 2026-12-15 23:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "Language: fr_FR\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
 
 #. module: pharmatrace
-msgid "PharmaTrace Logistics"
-msgstr "Logistique PharmaTrace"
-
-#. module: pharmatrace
-msgid "Pharmaceutical logistics monitoring for Oriental Pharma Distribution"
-msgstr "Suivi logistique pharmaceutique pour Oriental Pharma Distribution"
-
-#. module: pharmatrace
-msgid "Cold-Chain Product"
-msgstr "Produit sous chaîne du froid"
-
-#. module: pharmatrace
-msgid "Minimum Temperature (°C)"
-msgstr "Température minimale (°C)"
-
-#. module: pharmatrace
-msgid "Maximum Temperature (°C)"
-msgstr "Température maximale (°C)"
-
-#. module: pharmatrace
-msgid "The minimum cold-chain temperature must be below the maximum."
-msgstr "La température minimale doit être inférieure à la température maximale."
-
-#. module: pharmatrace
-msgid "Cold-Chain Status"
-msgstr "Statut de la chaîne du froid"
-
-#. module: pharmatrace
-msgid "Not Yet Verified"
-msgstr "Non vérifié"
-
-#. module: pharmatrace
-msgid "Compliant"
-msgstr "Conforme"
-
-#. module: pharmatrace
-msgid "Quarantined"
-msgstr "En quarantaine"
-
-#. module: pharmatrace
-msgid "Opening Stock — Assumed"
-msgstr "Stock initial — conformité supposée"
-
-#. module: pharmatrace
-msgid "Last Receipt Temperature (°C)"
-msgstr "Dernière température de réception (°C)"
-
-#. module: pharmatrace
-msgid "Temperature Recorded At"
-msgstr "Date et heure du relevé"
-
-#. module: pharmatrace
-msgid "Temperature Recorded By"
-msgstr "Relevé saisi par"
-
-#. module: pharmatrace
-msgid "Receipt Temperature (°C)"
-msgstr "Température à la réception (°C)"
-
-#. module: pharmatrace
-msgid "Recorded By"
-msgstr "Saisi par"
-
-#. module: pharmatrace
-msgid "Permanent Cold-Chain Exception"
-msgstr "Incident de chaîne du froid enregistré"
-
-#. module: pharmatrace
-msgid "Cold-Chain Check"
-msgstr "Contrôle de la chaîne du froid"
-
-#. module: pharmatrace
-msgid "Not Required"
-msgstr "Non requis"
-
-#. module: pharmatrace
-msgid "Measurement Required"
-msgstr "Relevé requis"
-
-#. module: pharmatrace
-msgid "Cold-chain verification fields are system-managed."
-msgstr "Les champs de vérification de la chaîne du froid sont gérés par le système."
-
-#. module: pharmatrace
-msgid "Temperature audit metadata is system-managed."
-msgstr "Les métadonnées d'audit de température sont gérées par le système."
-
-#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
 msgid "A completed receipt temperature cannot be changed."
 msgstr "La température d'une réception terminée ne peut pas être modifiée."
 
 #. module: pharmatrace
-msgid "Create an internal location named Quarantine before recording an out-of-range receipt."
-msgstr "Créez un emplacement interne nommé Quarantaine avant d'enregistrer une réception hors plage."
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_needaction
+msgid "Action Needed"
+msgstr ""
 
 #. module: pharmatrace
-msgid "Cold-chain exception: %s"
-msgstr "Incident de chaîne du froid : %s"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__active
+msgid "Active"
+msgstr "Actif"
 
 #. module: pharmatrace
-msgid "Receipt %(picking)s recorded %(temperature).2f °C for %(product)s. Allowed range: %(minimum).2f–%(maximum).2f °C. Keep the batch isolated in Quarantine."
-msgstr "La réception %(picking)s a enregistré %(temperature).2f °C pour %(product)s. Plage autorisée : %(minimum).2f–%(maximum).2f °C. Maintenez le lot isolé en quarantaine."
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_ids
+msgid "Activities"
+msgstr ""
 
 #. module: pharmatrace
-msgid "Receipt"
-msgstr "Réception"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
 
 #. module: pharmatrace
-msgid "Only an open incoming receipt can be received into Quarantine."
-msgstr "Seule une réception entrante ouverte peut être réceptionnée en quarantaine."
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_state
+msgid "Activity State"
+msgstr ""
 
 #. module: pharmatrace
-msgid "This receipt has no cold-chain exception to receive into Quarantine."
-msgstr "Cette réception ne contient aucun incident de chaîne du froid à réceptionner en quarantaine."
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
 
 #. module: pharmatrace
-msgid "Every refrigerated line must have a recorded temperature and lot."
-msgstr "Chaque ligne réfrigérée doit avoir un relevé de température et un lot."
-
-#. module: pharmatrace
-msgid "The rejected batch must be directed to the Quarantine location."
-msgstr "Le lot rejeté doit être dirigé vers l'emplacement Quarantaine."
-
-#. module: pharmatrace
-msgid "Receipt blocked: open Detailed Operations and add a measured lot line for each refrigerated product."
-msgstr "Réception bloquée : ouvrez les opérations détaillées et ajoutez une ligne avec lot et température pour chaque produit réfrigéré."
-
-#. module: pharmatrace
-msgid "Receipt blocked: record a temperature for each refrigerated product first (%s)."
-msgstr "Réception bloquée : saisissez d'abord une température pour chaque produit réfrigéré (%s)."
-
-#. module: pharmatrace
-msgid "Receipt blocked: record a lot for every refrigerated product."
-msgstr "Réception bloquée : saisissez un lot pour chaque produit réfrigéré."
-
-#. module: pharmatrace
-msgid "the recorded batch"
-msgstr "le lot saisi"
-
-#. module: pharmatrace
-msgid "Receipt blocked: batch %(lots)s is quarantined. Use “Receive into Quarantine” to record isolated stock; it will not be available for customer delivery."
-msgstr "Réception bloquée : le ou les lots %(lots)s sont en quarantaine. Utilisez « Réceptionner en quarantaine » pour enregistrer le stock isolé ; il ne sera pas disponible pour les livraisons clients."
-
-#. module: pharmatrace
-msgid "Delivery blocked: every refrigerated product must be assigned to a lot."
-msgstr "Livraison bloquée : chaque produit réfrigéré doit être associé à un lot."
-
-#. module: pharmatrace
-msgid "Delivery blocked: refrigerated batch(es) %(lots)s are not released for sale."
-msgstr "Livraison bloquée : le ou les lots réfrigérés %(lots)s ne sont pas autorisés à la vente."
-
-#. module: pharmatrace
-msgid "Receive into Quarantine"
-msgstr "Réceptionner en quarantaine"
-
-#. module: pharmatrace
-msgid "Cold Chain"
-msgstr "Chaîne du froid"
-
-#. module: pharmatrace
-msgid "Temperature Audit"
-msgstr "Journal des températures"
-
-#. module: pharmatrace
-msgid "Measured Temperature (°C)"
-msgstr "Température mesurée (°C)"
-
-#. module: pharmatrace
-msgid "PharmaTrace Cold-Chain Temperature Audit"
-msgstr "Journal de contrôle des températures PharmaTrace"
-
-#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__name
 msgid "Alert"
 msgstr "Alerte"
 
 #. module: pharmatrace
-msgid "Low Stock"
-msgstr "Stock faible"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__alert_type
+msgid "Alert Type"
+msgstr "Type d'alerte"
 
 #. module: pharmatrace
-msgid "Late Incoming Delivery"
-msgstr "Réception fournisseur en retard"
-
-#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__alert_type__expiration
 msgid "Approaching Expiration"
 msgstr "Péremption proche"
 
 #. module: pharmatrace
-msgid "Cold-Chain Exception"
-msgstr "Incident de chaîne du froid"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
 
 #. module: pharmatrace
-msgid "Low"
-msgstr "Faible"
-
-#. module: pharmatrace
-msgid "Medium"
-msgstr "Moyenne"
-
-#. module: pharmatrace
-msgid "High"
-msgstr "Élevée"
-
-#. module: pharmatrace
-msgid "Responsible"
-msgstr "Responsable"
-
-#. module: pharmatrace
-msgid "Review logistics alert"
-msgstr "Examiner l'alerte logistique"
-
-#. module: pharmatrace
-msgid "Low stock: %s"
-msgstr "Stock faible : %s"
-
-#. module: pharmatrace
-msgid "Forecast quantity %(forecast).2f is below the minimum %(minimum).2f at %(location)s. Current on-hand quantity: %(on_hand).2f."
-msgstr "La quantité prévisionnelle %(forecast).2f est inférieure au minimum %(minimum).2f à %(location)s. Quantité disponible : %(on_hand).2f."
-
-#. module: pharmatrace
-msgid "Delayed incoming delivery: %s"
-msgstr "Réception fournisseur en retard : %s"
-
-#. module: pharmatrace
-msgid "Incoming transfer %(transfer)s from %(supplier)s is %(days)s day(s) past its scheduled date."
-msgstr "Le transfert entrant %(transfer)s du fournisseur %(supplier)s a %(days)s jour(s) de retard."
-
-#. module: pharmatrace
-msgid "unknown supplier"
-msgstr "fournisseur inconnu"
-
-#. module: pharmatrace
-msgid "Batch approaching expiration: %s"
-msgstr "Lot proche de la péremption : %s"
-
-#. module: pharmatrace
-msgid "Batch %(lot)s of %(product)s expires on %(date)s. Remaining stock: %(quantity).2f."
-msgstr "Le lot %(lot)s de %(product)s expire le %(date)s. Stock restant : %(quantity).2f."
-
-#. module: pharmatrace
-msgid "Logistics KPI Dashboard"
-msgstr "Tableau de bord des KPI logistiques"
-
-#. module: pharmatrace
-msgid "KPI History"
-msgstr "Historique des KPI"
-
-#. module: pharmatrace
-msgid "Logistics KPIs"
-msgstr "KPI logistiques"
-
-#. module: pharmatrace
-msgid "Stockout rate"
-msgstr "Taux de rupture"
-
-#. module: pharmatrace
-msgid "Service rate"
-msgstr "Taux de service"
-
-#. module: pharmatrace
-msgid "Average delivery time"
-msgstr "Délai moyen de livraison"
-
-#. module: pharmatrace
-msgid "OTIF"
-msgstr "OTIF"
-
-#. module: pharmatrace
-msgid "Cold-chain compliance"
-msgstr "Conformité de la chaîne du froid"
-
-#. module: pharmatrace
-msgid "Target <"
-msgstr "Objectif <"
-
-#. module: pharmatrace
-msgid "Target ≥"
-msgstr "Objectif ≥"
-
-#. module: pharmatrace
-msgid "Target ≤"
-msgstr "Objectif ≤"
-
-#. module: pharmatrace
-msgid "Stock Availability"
-msgstr "Disponibilité du stock"
-
-#. module: pharmatrace
-msgid "Service and Delivery"
-msgstr "Service et livraison"
-
-#. module: pharmatrace
-msgid "OTIF and Cold Chain"
-msgstr "OTIF et chaîne du froid"
-
-#. module: pharmatrace
-msgid "Daily Logistics KPI History"
-msgstr "Historique quotidien des KPI logistiques"
-
-#. module: pharmatrace
-msgid "Refresh KPIs"
-msgstr "Actualiser les KPI"
-
-#. module: pharmatrace
-msgid "Logistics Alerts"
-msgstr "Alertes logistiques"
-
-#. module: pharmatrace
-msgid "Check for Logistics Alerts Now"
-msgstr "Vérifier les alertes logistiques"
-
-#. module: pharmatrace
-msgid "Logistics Alert"
-msgstr "Alerte logistique"
-
-#. module: pharmatrace
-msgid "Open"
-msgstr "Ouvertes"
-
-#. module: pharmatrace
-msgid "Closed"
-msgstr "Clôturées"
-
-#. module: pharmatrace
-msgid "Type"
-msgstr "Type"
-
-#. module: pharmatrace
-msgid "Severity"
-msgstr "Criticité"
-
-#. module: pharmatrace
-msgid "Close Alert"
-msgstr "Clôturer l'alerte"
-
-#. module: pharmatrace
-msgid "Describe the stock, receipt, or lot that needs attention..."
-msgstr "Décrivez le stock, la réception ou le lot à examiner…"
-
-#. module: pharmatrace
-msgid "Operations"
-msgstr "Opérations"
-
-#. module: pharmatrace
-msgid "Check for Alerts Now"
-msgstr "Vérifier les alertes maintenant"
-
-#. module: pharmatrace
-msgid "KPI Dashboard"
-msgstr "Tableau de bord KPI"
-
-#. module: pharmatrace
-msgid "Temperature Audit"
-msgstr "Journal des températures"
-
-#. module: pharmatrace
-msgid "PharmaTrace: Check logistics alerts"
-msgstr "PharmaTrace : vérifier les alertes logistiques"
-
-#. module: pharmatrace
-msgid "PharmaTrace: Update daily logistics KPIs"
-msgstr "PharmaTrace : mettre à jour les KPI quotidiens"
-
-#. module: pharmatrace
-msgid "Stockout Rate (%)"
-msgstr "Taux de rupture (%)"
-
-#. module: pharmatrace
-msgid "Stockout Target (%)"
-msgstr "Objectif de rupture (%)"
-
-#. module: pharmatrace
-msgid "On-Time and Full Quantity"
-msgstr "Quantité livrée complète et à temps"
-
-#. module: pharmatrace
-msgid "Total Ordered Quantity"
-msgstr "Quantité totale commandée"
-
-#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__avg_delivery_hours
 msgid "Average Delivery Time (hours)"
 msgstr "Délai moyen de livraison (heures)"
 
 #. module: pharmatrace
-msgid "OTIF (%)"
-msgstr "OTIF (%)"
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Average delivery time"
+msgstr "Délai moyen de livraison"
 
 #. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid ""
+"Batch %(lot)s of %(product)s expires on %(date)s. Remaining stock: "
+"%(quantity).2f."
+msgstr ""
+"Le lot %(lot)s de %(product)s expire le %(date)s. Stock restant : "
+"%(quantity).2f."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid "Batch approaching expiration: %s"
+msgstr "Lot proche de la péremption : %s"
+
+#. module: pharmatrace
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_check_alerts
+msgid "Check for Alerts Now"
+msgstr "Vérifier les alertes maintenant"
+
+#. module: pharmatrace
+#: model:ir.actions.server,name:pharmatrace.action_pharmatrace_check_alerts
+msgid "Check for Logistics Alerts Now"
+msgstr "Vérifier les alertes logistiques"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_form
+msgid "Close Alert"
+msgstr "Clôturer l'alerte"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_search
+msgid "Closed"
+msgstr "Clôturées"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__date_closed
+msgid "Closed On"
+msgstr "Clôturée le"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_product_template_form_cold_chain
+msgid "Cold Chain"
+msgstr "Chaîne du froid"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_move_line__temperature_status
+msgid "Cold-Chain Check"
+msgstr "Contrôle de la chaîne du froid"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__cold_chain_compliance
 msgid "Cold-Chain Compliance (%)"
 msgstr "Conformité chaîne du froid (%)"
 
 #. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__alert_type__cold_chain
+msgid "Cold-Chain Exception"
+msgstr "Incident de chaîne du froid"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_product_product__requires_cold_chain
+#: model:ir.model.fields,field_description:pharmatrace.field_product_template__requires_cold_chain
+msgid "Cold-Chain Product"
+msgstr "Produit sous chaîne du froid"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_lot__cold_chain_status
+msgid "Cold-Chain Status"
+msgstr "Statut de la chaîne du froid"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__cold_chain_target
 msgid "Cold-Chain Target (%)"
 msgstr "Objectif chaîne du froid (%)"
 
 #. module: pharmatrace
-msgid "Service Target (%)"
-msgstr "Objectif de service (%)"
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Cold-chain compliance"
+msgstr "Conformité de la chaîne du froid"
 
 #. module: pharmatrace
-msgid "OTIF Target (%)"
-msgstr "Objectif OTIF (%)"
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "Cold-chain exception: %s"
+msgstr "Incident de chaîne du froid : %s"
 
 #. module: pharmatrace
-msgid "Target (hours)"
-msgstr "Objectif (heures)"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__company_id
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__company_id
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__company_id
+msgid "Company"
+msgstr "Société"
 
 #. module: pharmatrace
-msgid "Reordering Rule"
-msgstr "Règle de réapprovisionnement"
-
-#. module: pharmatrace
-msgid "Transfer"
-msgstr "Transfert"
-
-#. module: pharmatrace
-msgid "Lot/Batch"
-msgstr "Lot"
-
-#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__completed_deliveries
 msgid "Completed Deliveries"
 msgstr "Livraisons terminées"
 
 #. module: pharmatrace
-msgid "On-Time Full Quantity"
-msgstr "Quantité complète livrée à temps"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__compliant
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_lot__cold_chain_status__compliant
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_move_line__temperature_status__compliant
+msgid "Compliant"
+msgstr "Conforme"
 
 #. module: pharmatrace
-msgid "Total Delivery Count"
-msgstr "Nombre total de livraisons"
-
-#. module: pharmatrace
-msgid "Stockout Lines"
-msgstr "Lignes en rupture"
-
-#. module: pharmatrace
-msgid "Total Order Lines"
-msgstr "Nombre total de lignes commandées"
-
-#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__compliant_receipts
 msgid "Compliant Receipts"
 msgstr "Réceptions conformes"
 
 #. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "Create an internal location named Quarantaine first."
+msgstr "Créez d'abord un emplacement interne nommé Quarantaine."
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__create_uid
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__create_uid
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__create_date
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__create_date
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_snapshot_graph
+msgid "Daily Logistics KPI History"
+msgstr "Historique quotidien des KPI logistiques"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid "Delayed incoming delivery: %s"
+msgstr "Réception fournisseur en retard : %s"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid ""
+"Delivery blocked: every refrigerated product must be assigned to a lot."
+msgstr ""
+"Livraison bloquée : chaque produit réfrigéré doit être associé à un lot."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid ""
+"Delivery blocked: refrigerated batch(es) %(lots)s are not released for sale."
+msgstr ""
+"Livraison bloquée : le ou les lots réfrigérés %(lots)s ne sont pas autorisés"
+" à la vente."
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_form
+msgid "Describe the stock, receipt, or lot that needs attention..."
+msgstr "Décrivez le stock, la réception ou le lot à examiner…"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__description
+msgid "Description"
+msgstr "Description"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_product_template__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_sale_order__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_product_template_form_cold_chain
+msgid ""
+"Enable this for products that must remain refrigerated. Insulin and vaccines"
+" use the default 2–8 °C range."
+msgstr ""
+"Activez cette option pour les produits à conserver au froid. L'insuline et "
+"les vaccins utilisent la plage par défaut de 2 à 8 °C."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "Every refrigerated line must have a recorded temperature and lot."
+msgstr ""
+"Chaque ligne réfrigérée doit avoir un relevé de température et un lot."
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid ""
+"Forecast quantity %(forecast).2f is below the minimum %(minimum).2f at "
+"%(location)s. Current on-hand quantity: %(on_hand).2f."
+msgstr ""
+"La quantité prévisionnelle %(forecast).2f est inférieure au minimum "
+"%(minimum).2f à %(location)s. Quantité disponible : %(on_hand).2f."
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__severity__high
+msgid "High"
+msgstr "Élevée"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__id
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__id
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__id
+#: model:ir.model.fields,field_description:pharmatrace.field_product_template__id
+#: model:ir.model.fields,field_description:pharmatrace.field_sale_order__id
+#: model:ir.model.fields,field_description:pharmatrace.field_sale_order_line__id
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_lot__id
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_move_line__id
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__message_has_error
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid ""
+"Incoming transfer %(transfer)s from %(supplier)s is %(days)s day(s) past its"
+" scheduled date."
+msgstr ""
+"Le transfert entrant %(transfer)s du fournisseur %(supplier)s a %(days)s "
+"jour(s) de retard."
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_dashboard
+msgid "KPI Dashboard"
+msgstr "Tableau de bord KPI"
+
+#. module: pharmatrace
+#: model:ir.actions.act_window,name:pharmatrace.action_pharmatrace_kpi_history
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_kpi_history
+msgid "KPI History"
+msgstr "Historique des KPI"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_lot__last_received_temp
+msgid "Last Receipt Temperature (°C)"
+msgstr "Dernière température de réception (°C)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__write_uid
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__write_uid
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__write_date
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__write_date
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__alert_type__late_receipt
+msgid "Late Incoming Delivery"
+msgstr "Réception fournisseur en retard"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_form
+msgid "Logistics Alert"
+msgstr "Alerte logistique"
+
+#. module: pharmatrace
+#: model:ir.actions.act_window,name:pharmatrace.action_pharmatrace_alerts
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_alerts
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_search
+msgid "Logistics Alerts"
+msgstr "Alertes logistiques"
+
+#. module: pharmatrace
+#: model:ir.actions.act_window,name:pharmatrace.action_pharmatrace_kpi_dashboard
+msgid "Logistics KPI Dashboard"
+msgstr "Tableau de bord des KPI logistiques"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_snapshot_form
+msgid "Logistics KPIs"
+msgstr "KPI logistiques"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_kpi.py:0
+msgid "Logistics KPIs — %(company)s — %(date)s"
+msgstr "KPI logistiques — %(company)s — %(date)s"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__lot_id
+msgid "Lot"
+msgstr "Lot"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__lot_name
+msgid "Lot Name"
+msgstr "Nom du lot"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__source_model__stock_lot
+msgid "Lot/Batch"
+msgstr "Lot"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_stock_lot
+msgid "Lot/Serial"
+msgstr "Lot/série"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__severity__low
+msgid "Low"
+msgstr "Faible"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__alert_type__low_stock
+msgid "Low Stock"
+msgstr "Stock faible"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid "Low stock: %s"
+msgstr "Stock faible : %s"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_product_product__cold_chain_max_temp
+#: model:ir.model.fields,field_description:pharmatrace.field_product_template__cold_chain_max_temp
+msgid "Maximum Temperature (°C)"
+msgstr "Température maximale (°C)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__temperature
+msgid "Measured Temperature (°C)"
+msgstr "Température mesurée (°C)"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_move_line__temperature_status__pending
+msgid "Measurement Required"
+msgstr "Relevé requis"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__severity__medium
+msgid "Medium"
+msgstr "Moyenne"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_product_product__cold_chain_min_temp
+#: model:ir.model.fields,field_description:pharmatrace.field_product_template__cold_chain_min_temp
+msgid "Minimum Temperature (°C)"
+msgstr "Température minimale (°C)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__move_line_id
+msgid "Move Line"
+msgstr "Ligne de mouvement"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__name
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_move_line__temperature_status__not_required
+msgid "Not Required"
+msgstr "Non requis"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_lot__cold_chain_status__pending
+msgid "Not Yet Verified"
+msgstr "Non vérifié"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "OTIF"
+msgstr "OTIF"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__otif_rate
+msgid "OTIF (%)"
+msgstr "OTIF (%)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__otif_target
+msgid "OTIF Target (%)"
+msgstr "Objectif OTIF (%)"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_snapshot_form
+msgid "OTIF and Cold Chain"
+msgstr "OTIF et chaîne du froid"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__on_time_full_qty
+msgid "On-Time and Full Quantity"
+msgstr "Quantité livrée complète et à temps"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_search
+msgid "Open"
+msgstr "Ouvertes"
+
+#. module: pharmatrace
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_operations
+msgid "Operations"
+msgstr "Opérations"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__otif_deliveries
+msgid "Otif Deliveries"
+msgstr "Livraisons OTIF"
+
+#. module: pharmatrace
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_root
+msgid "PharmaTrace"
+msgstr "PharmaTrace"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_pharmatrace_temperature_log
+msgid "PharmaTrace Cold-Chain Temperature Audit"
+msgstr "Journal de contrôle des températures PharmaTrace"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_pharmatrace_kpi_snapshot
+msgid "PharmaTrace Daily Logistics KPI Snapshot"
+msgstr "Instantané quotidien des KPI logistiques PharmaTrace"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_pharmatrace_logistics_alert
+msgid "PharmaTrace Logistics Alert"
+msgstr "Alerte logistique PharmaTrace"
+
+#. module: pharmatrace
+#: model:ir.actions.server,name:pharmatrace.ir_cron_pharmatrace_logistics_alerts_ir_actions_server
+msgid "PharmaTrace: Check logistics alerts"
+msgstr "PharmaTrace : vérifier les alertes logistiques"
+
+#. module: pharmatrace
+#: model:ir.actions.server,name:pharmatrace.ir_cron_pharmatrace_logistics_kpis_ir_actions_server
+msgid "PharmaTrace: Update daily logistics KPIs"
+msgstr "PharmaTrace : mettre à jour les KPI quotidiens"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_picking__pharmatrace_has_quarantine_exception
+msgid "Pharmatrace Has Quarantine Exception"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__picking_id
+msgid "Picking"
+msgstr "Transfert"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_product_template
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__product_id
+msgid "Product"
+msgstr "Produit"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Mouvements de produit (Ligne de mouvement de stock)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__quarantine_location_id
+msgid "Quarantine Location"
+msgstr "Emplacement de quarantaine"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_lot__cold_chain_status__quarantined
+#: model:ir.model.fields.selection,name:pharmatrace.selection__stock_move_line__temperature_status__quarantined
+msgid "Quarantined"
+msgstr "En quarantaine"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "Receipt"
+msgstr "Réception"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid ""
+"Receipt %(picking)s recorded %(temperature).2f °C for %(product)s. Allowed "
+"range: %(minimum).2f–%(maximum).2f °C. Keep the batch isolated in "
+"Quarantine."
+msgstr ""
+"La réception %(picking)s a enregistré %(temperature).2f °C pour %(product)s."
+" Plage autorisée : %(minimum).2f–%(maximum).2f °C. Maintenez le lot isolé en"
+" quarantaine."
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_move_line__measured_temperature
+msgid "Receipt Temperature (°C)"
+msgstr "Température à la réception (°C)"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid ""
+"Receipt blocked: batch %(lots)s is quarantined. Use “Receive into "
+"Quarantine” to record isolated stock; it will not be available for customer "
+"delivery."
+msgstr ""
+"Réception bloquée : le ou les lots %(lots)s sont en quarantaine. Utilisez « "
+"Réceptionner en quarantaine » pour enregistrer le stock isolé ; il ne sera "
+"pas disponible pour les livraisons clients."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid ""
+"Receipt blocked: open Detailed Operations and add a measured lot line for "
+"each refrigerated product."
+msgstr ""
+"Réception bloquée : ouvrez les opérations détaillées et ajoutez une ligne "
+"avec lot et température pour chaque produit réfrigéré."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "Receipt blocked: record a lot for every refrigerated product."
+msgstr "Réception bloquée : saisissez un lot pour chaque produit réfrigéré."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid ""
+"Receipt blocked: record a temperature for each refrigerated product first "
+"(%s)."
+msgstr ""
+"Réception bloquée : saisissez d'abord une température pour chaque produit "
+"réfrigéré (%s)."
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_stock_picking_form_pharmatrace_quarantine
+msgid "Receive into Quarantine"
+msgstr "Réceptionner en quarantaine"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__recorded_at
+msgid "Recorded At"
+msgstr "Enregistré le"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_move_line__temperature_user_id
+msgid "Recorded By"
+msgstr "Saisi par"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_snapshot_form
+msgid "Refresh KPIs"
+msgstr "Actualiser les KPI"
+
+#. module: pharmatrace
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__source_model__stock_warehouse_orderpoint
+msgid "Reordering Rule"
+msgstr "Règle de réapprovisionnement"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__user_id
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_sale_order
+msgid "Sales Order"
+msgstr "Commande client"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Ligne de commande"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__sensitive_receipts
 msgid "Sensitive Receipts"
 msgstr "Réceptions de produits sensibles"
 
 #. module: pharmatrace
-msgid "Logistics KPI Snapshot"
-msgstr "Instantané des KPI logistiques"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__service_rate
+msgid "Service Rate (%)"
+msgstr "Taux de service (%)"
 
 #. module: pharmatrace
-msgid "PharmaTrace Daily Logistics KPI Snapshot"
-msgstr "Instantané quotidien des KPI logistiques PharmaTrace"
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__service_target
+msgid "Service Target (%)"
+msgstr "Objectif de service (%)"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_snapshot_form
+msgid "Service and Delivery"
+msgstr "Service et livraison"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Service rate"
+msgstr "Taux de service"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__severity
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_search
+msgid "Severity"
+msgstr "Criticité"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__severity_rank
+msgid "Severity Rank"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__snapshot_date
+msgid "Snapshot Date"
+msgstr "Date de l'instantané"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__source_model
+msgid "Source Model"
+msgstr "Modèle source"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__source_res_id
+msgid "Source Res"
+msgstr "Enregistrement source"
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_snapshot_form
+msgid "Stock Availability"
+msgstr "Disponibilité du stock"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__stockout_lines
+msgid "Stockout Lines"
+msgstr "Lignes en rupture"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__stockout_rate
+msgid "Stockout Rate (%)"
+msgstr "Taux de rupture (%)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__stockout_target
+msgid "Stockout Target (%)"
+msgstr "Objectif de rupture (%)"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_sale_order_line__pharmatrace_stockout
+msgid "Stockout at Confirmation"
+msgstr "Rupture à la confirmation"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Stockout rate"
+msgstr "Taux de rupture"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Target &lt;"
+msgstr "Objectif &lt;"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__avg_delivery_target_hours
+msgid "Target (hours)"
+msgstr "Objectif (heures)"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Target ≤"
+msgstr "Objectif ≤"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "Target ≥"
+msgstr "Objectif ≥"
+
+#. module: pharmatrace
+#: model:ir.actions.act_window,name:pharmatrace.action_pharmatrace_temperature_logs
+#: model:ir.ui.menu,name:pharmatrace.menu_pharmatrace_temperature_logs
+msgid "Temperature Audit"
+msgstr "Journal des températures"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_lot__last_temp_recorded_at
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_move_line__temperature_recorded_at
+msgid "Temperature Recorded At"
+msgstr "Date et heure du relevé"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_stock_lot__last_temp_user_id
+msgid "Temperature Recorded By"
+msgstr "Relevé saisi par"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "The minimum cold-chain temperature must be below the maximum."
+msgstr ""
+"La température minimale doit être inférieure à la température maximale."
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_sale_order_line__pharmatrace_stockout
+msgid ""
+"The order line could not be fully supplied when the sales order was "
+"confirmed."
+msgstr ""
+"La ligne n'a pas pu être entièrement servie à la confirmation de la "
+"commande."
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/cold_chain.py:0
+msgid "This receipt has no cold-chain exception to receive into Quarantine."
+msgstr ""
+"Cette réception ne contient aucun incident de chaîne du froid à réceptionner"
+" en quarantaine."
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__total_delivery_count
+msgid "Total Delivery Count"
+msgstr "Nombre total de livraisons"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__total_order_lines
+msgid "Total Order Lines"
+msgstr "Nombre total de lignes commandées"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_kpi_snapshot__total_ordered_qty
+msgid "Total Ordered Quantity"
+msgstr "Quantité totale commandée"
+
+#. module: pharmatrace
+#: model:ir.model,name:pharmatrace.model_stock_picking
+#: model:ir.model.fields.selection,name:pharmatrace.selection__pharmatrace_logistics_alert__source_model__stock_picking
+msgid "Transfer"
+msgstr "Transfert"
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_alert_search
+msgid "Type"
+msgstr "Type"
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_temperature_log__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: pharmatrace
+#: model:ir.model.fields,field_description:pharmatrace.field_pharmatrace_logistics_alert__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pharmatrace
+#: model:ir.model.fields,help:pharmatrace.field_pharmatrace_logistics_alert__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: pharmatrace
+#: model_terms:ir.ui.view,arch_db:pharmatrace.view_pharmatrace_kpi_dashboard_kanban
+msgid "h"
+msgstr "h"
+
+#. module: pharmatrace
+#. odoo-python
+#: code:addons/pharmatrace/models/logistics_alert.py:0
+msgid "unknown supplier"
+msgstr "fournisseur inconnu"

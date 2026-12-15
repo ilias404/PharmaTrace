@@ -157,6 +157,7 @@
         <field name="res_model">pharmatrace.kpi.snapshot</field>
         <field name="view_mode">kanban,list,graph,form</field>
         <field name="view_id" ref="view_pharmatrace_kpi_dashboard_kanban"/>
+        <field name="limit">1</field>
     </record>
     <record id="action_pharmatrace_kpi_history" model="ir.actions.act_window">
         <field name="name">KPI History</field>
