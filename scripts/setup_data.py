@@ -27,10 +27,20 @@ admin_user = env.ref("base.user_admin", raise_if_not_found=False)
 (env.user | (admin_user or env["res.users"])).sudo().write({"lang": "fr_FR"})
 # Run the rest of the script in French so alert and KPI names are created in French.
 env = env(context=dict(env.context, lang="fr_FR"))
+if admin_user:
+    admin_user.write({"name": "Responsable logistique"})
 
 company_name = "Oriental Pharma Distribution"
 morocco = env["res.country"].search([("code", "=", "MA")], limit=1)
 company.write({"name": company_name})
+# Moroccan company: prices in dirhams (MAD), Moroccan time zone.
+mad = env["res.currency"].with_context(active_test=False).search([("name", "=", "MAD")], limit=1)
+if mad and company.currency_id != mad:
+    mad.active = True
+    company.currency_id = mad
+    env["product.pricelist"].search([("company_id", "in", [False, company.id])]).write({"currency_id": mad.id})
+if admin_user:
+    admin_user.tz = "Africa/Casablanca"
 company.partner_id.write(
     {
         "name": company_name,
@@ -233,6 +243,7 @@ for code, spec in product_specs.items():
         "expiration_time": spec["expiration_days"],
         "alert_time": spec["alert_days"],
         "removal_time": 30,
+        "responsible_id": admin_user.id if admin_user else env.user.id,
         "requires_cold_chain": spec["cold_chain"],
         "cold_chain_min_temp": spec["min_temp"],
         "cold_chain_max_temp": spec["max_temp"],
@@ -402,9 +413,10 @@ if not history_done:
         purchase.write({"date_order": spec["date"], "date_approve": spec["date"]})
         backdate_picking(receipt, spec["date"])
         logs = env["pharmatrace.temperature.log"].search([("picking_id", "=", receipt.id)])
-        logs.write({"recorded_at": spec["date"]})
+        reader = admin_user or env.user
+        logs.write({"recorded_at": spec["date"], "user_id": reader.id})
         if line.lot_id and product.requires_cold_chain:
-            line.lot_id.write({"last_temp_recorded_at": spec["date"]})
+            line.lot_id.write({"last_temp_recorded_at": spec["date"], "last_temp_user_id": reader.id})
 
     def history_order(spec):
         product = seed_products[spec["code"]]

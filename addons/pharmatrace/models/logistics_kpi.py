@@ -45,26 +45,26 @@ class PharmaTraceKpiSnapshot(models.Model):
     snapshot_date = fields.Date(required=True, default=fields.Date.today, index=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
 
-    stockout_rate = fields.Float(string="Stockout Rate (%)", digits=(16, 2), readonly=True)
+    stockout_rate = fields.Float(string="Stockout Rate (%)", digits=(16, 2), readonly=True, aggregator="avg")
     stockout_target = fields.Float(string="Stockout Target (%)", default=2.0, readonly=True)
     stockout_lines = fields.Integer(readonly=True)
     total_order_lines = fields.Integer(readonly=True)
 
-    service_rate = fields.Float(string="Service Rate (%)", digits=(16, 2), readonly=True)
+    service_rate = fields.Float(string="Service Rate (%)", digits=(16, 2), readonly=True, aggregator="avg")
     service_target = fields.Float(string="Service Target (%)", default=95.0, readonly=True)
     on_time_full_qty = fields.Float(string="On-Time and Full Quantity", digits=(16, 2), readonly=True)
     total_ordered_qty = fields.Float(string="Total Ordered Quantity", digits=(16, 2), readonly=True)
 
-    avg_delivery_hours = fields.Float(string="Average Delivery Time (hours)", digits=(16, 2), readonly=True)
+    avg_delivery_hours = fields.Float(string="Average Delivery Time (hours)", digits=(16, 2), readonly=True, aggregator="avg")
     avg_delivery_target_hours = fields.Float(string="Target (hours)", default=24.0, readonly=True)
     completed_deliveries = fields.Integer(readonly=True)
 
-    otif_rate = fields.Float(string="OTIF (%)", digits=(16, 2), readonly=True)
+    otif_rate = fields.Float(string="OTIF (%)", digits=(16, 2), readonly=True, aggregator="avg")
     otif_target = fields.Float(string="OTIF Target (%)", default=95.0, readonly=True)
     otif_deliveries = fields.Integer(readonly=True)
     total_delivery_count = fields.Integer(readonly=True)
 
-    cold_chain_compliance = fields.Float(string="Cold-Chain Compliance (%)", digits=(16, 2), readonly=True)
+    cold_chain_compliance = fields.Float(string="Cold-Chain Compliance (%)", digits=(16, 2), readonly=True, aggregator="avg")
     cold_chain_target = fields.Float(string="Cold-Chain Target (%)", default=100.0, readonly=True)
     compliant_receipts = fields.Integer(readonly=True)
     sensitive_receipts = fields.Integer(readonly=True)

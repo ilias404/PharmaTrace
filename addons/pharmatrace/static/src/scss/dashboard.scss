@@ -1,0 +1,12 @@
+// KPI dashboard: one full-width card instead of a narrow kanban card.
+.o_pharmatrace_dashboard .o_kanban_renderer {
+    --KanbanRecord-width: 100%;
+
+    .o_kanban_record {
+        max-width: none;
+    }
+
+    .o_kanban_ghost {
+        display: none;
+    }
+}

@@ -17,6 +17,11 @@
         "views/cold_chain_views.xml",
         "views/pharmatrace_menus.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "pharmatrace/static/src/scss/dashboard.scss",
+        ],
+    },
     "application": True,
     "installable": True,
 }

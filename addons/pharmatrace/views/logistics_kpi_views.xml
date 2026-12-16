@@ -4,7 +4,7 @@
         <field name="name">pharmatrace.kpi.snapshot.dashboard</field>
         <field name="model">pharmatrace.kpi.snapshot</field>
         <field name="arch" type="xml">
-            <kanban create="0" edit="0" delete="0" class="o_kanban_dashboard">
+            <kanban create="0" edit="0" delete="0" class="o_pharmatrace_dashboard">
                 <field name="snapshot_date"/>
                 <field name="company_id"/>
                 <field name="stockout_rate"/>
@@ -19,50 +19,53 @@
                 <field name="cold_chain_target"/>
                 <templates>
                     <t t-name="card">
-                        <div class="d-flex flex-column gap-3">
+                        <div class="d-flex flex-column gap-3 p-2">
                             <div class="d-flex justify-content-between align-items-center">
-                                <strong><field name="company_id"/></strong>
-                                <span class="text-muted"><field name="snapshot_date"/></span>
+                                <div>
+                                    <div class="fs-4 fw-bold"><field name="company_id"/></div>
+                                    <div class="text-muted">Last 30 days</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="text-muted"><field name="snapshot_date"/></span>
+                                    <button name="action_refresh" type="object" class="btn btn-primary" string="Refresh KPIs"/>
+                                </div>
                             </div>
                             <div class="row g-3">
-                                <div class="col-6 col-lg-4">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="text-muted">Stockout rate</div>
-                                        <div class="fs-3"><field name="stockout_rate"/>%</div>
-                                        <small>Target &lt; <field name="stockout_target"/>%</small>
+                                <div class="col">
+                                    <div class="border rounded p-3 h-100 text-center">
+                                        <div class="text-muted fw-bold mb-2">Stockout rate</div>
+                                        <div t-attf-class="fs-1 fw-bold {{ record.stockout_rate.raw_value &lt; record.stockout_target.raw_value ? 'text-success' : 'text-danger' }}"><field name="stockout_rate"/> %</div>
+                                        <div class="text-muted mt-2">Target &lt; <field name="stockout_target"/> %</div>
                                     </div>
                                 </div>
-                                <div class="col-6 col-lg-4">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="text-muted">Service rate</div>
-                                        <div class="fs-3"><field name="service_rate"/>%</div>
-                                        <small>Target ≥ <field name="service_target"/>%</small>
+                                <div class="col">
+                                    <div class="border rounded p-3 h-100 text-center">
+                                        <div class="text-muted fw-bold mb-2">Service rate</div>
+                                        <div t-attf-class="fs-1 fw-bold {{ record.service_rate.raw_value &gt;= record.service_target.raw_value ? 'text-success' : 'text-danger' }}"><field name="service_rate"/> %</div>
+                                        <div class="text-muted mt-2">Target ≥ <field name="service_target"/> %</div>
                                     </div>
                                 </div>
-                                <div class="col-6 col-lg-4">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="text-muted">Average delivery time</div>
-                                        <div class="fs-3"><field name="avg_delivery_hours"/> h</div>
-                                        <small>Target ≤ <field name="avg_delivery_target_hours"/> h</small>
+                                <div class="col">
+                                    <div class="border rounded p-3 h-100 text-center">
+                                        <div class="text-muted fw-bold mb-2">Average delivery time</div>
+                                        <div t-attf-class="fs-1 fw-bold {{ record.avg_delivery_hours.raw_value &lt;= record.avg_delivery_target_hours.raw_value ? 'text-success' : 'text-danger' }}"><field name="avg_delivery_hours"/> h</div>
+                                        <div class="text-muted mt-2">Target ≤ <field name="avg_delivery_target_hours"/> h</div>
                                     </div>
                                 </div>
-                                <div class="col-6 col-lg-4">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="text-muted">OTIF</div>
-                                        <div class="fs-3"><field name="otif_rate"/>%</div>
-                                        <small>Target ≥ <field name="otif_target"/>%</small>
+                                <div class="col">
+                                    <div class="border rounded p-3 h-100 text-center">
+                                        <div class="text-muted fw-bold mb-2">OTIF</div>
+                                        <div t-attf-class="fs-1 fw-bold {{ record.otif_rate.raw_value &gt;= record.otif_target.raw_value ? 'text-success' : 'text-danger' }}"><field name="otif_rate"/> %</div>
+                                        <div class="text-muted mt-2">Target ≥ <field name="otif_target"/> %</div>
                                     </div>
                                 </div>
-                                <div class="col-6 col-lg-4">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="text-muted">Cold-chain compliance</div>
-                                        <div class="fs-3"><field name="cold_chain_compliance"/>%</div>
-                                        <small>Target ≥ <field name="cold_chain_target"/>%</small>
+                                <div class="col">
+                                    <div class="border rounded p-3 h-100 text-center">
+                                        <div class="text-muted fw-bold mb-2">Cold-chain compliance</div>
+                                        <div t-attf-class="fs-1 fw-bold {{ record.cold_chain_compliance.raw_value &gt;= record.cold_chain_target.raw_value ? 'text-success' : 'text-danger' }}"><field name="cold_chain_compliance"/> %</div>
+                                        <div class="text-muted mt-2">Target ≥ <field name="cold_chain_target"/> %</div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="d-flex justify-content-end">
-                                <button name="action_refresh" type="object" class="btn btn-secondary" string="Refresh KPIs"/>
                             </div>
                         </div>
                     </t>
@@ -96,12 +99,8 @@
         <field name="model">pharmatrace.kpi.snapshot</field>
         <field name="arch" type="xml">
             <graph string="Daily Logistics KPI History" type="line">
-                <field name="snapshot_date" type="row"/>
-                <field name="stockout_rate" type="measure"/>
+                <field name="snapshot_date" interval="day" type="row"/>
                 <field name="service_rate" type="measure"/>
-                <field name="otif_rate" type="measure"/>
-                <field name="cold_chain_compliance" type="measure"/>
-                <field name="avg_delivery_hours" type="measure"/>
             </graph>
         </field>
     </record>
